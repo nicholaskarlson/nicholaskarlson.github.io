@@ -4,7 +4,7 @@
     python3 build.py           check the catalog, write _site/, then check what was written
     python3 build.py --check   check the catalog only (writes nothing)
 
-The output check confirms that every shown title's links are on its pages, that no hidden
+The output check confirms that every shown title's links (Amazon, DOI, free_url) are on its pages, that no hidden
 title's ASIN or DOI appears anywhere, that every relative link resolves, and that any page
 mentioning AP(R) carries the College Board disclaimer. Any problem stops the build with an
 error, so GitHub never publishes a broken site.
@@ -35,7 +35,7 @@ KINDS = {"annotated", "guide"}
 BOOK_KEYS = {
     "id", "title", "subtitle", "shelf", "group", "show", "kindle", "paperback", "doi",
     "version_doi", "doi_label", "supplements", "link", "code", "number", "author", "play",
-    "kind", "blurb", "status", "disclaimer",
+    "kind", "blurb", "status", "disclaimer", "free_url", "free_label",
 }
 SHELF_KEYS = {"slug", "title", "menu", "intro", "groups", "layout", "free_list"}
 SITE_KEYS = {"title", "author", "url", "amazon", "tagline", "intro", "email", "github",
@@ -145,8 +145,13 @@ def check_catalog(cat):
                 p.note(f"{bid}: {doi} is a version DOI; swap in the concept DOI when you have it")
         elif b.get("version_doi") or b.get("doi_label"):
             p.error(f"{where}: version_doi/doi_label without a doi")
-        if show != "hidden" and not (b.get("kindle") or b.get("paperback") or doi):
-            p.error(f"{where}: shown, but has no Kindle, paperback or DOI to link to")
+        free_url = b.get("free_url")
+        if free_url is not None and not free_url.startswith("https://"):
+            p.error(f"{where}: free_url must be an https:// link")
+        if b.get("free_label") and not free_url:
+            p.error(f"{where}: free_label without a free_url")
+        if show != "hidden" and not (b.get("kindle") or b.get("paperback") or doi or free_url):
+            p.error(f"{where}: shown, but has no Kindle, paperback, DOI or free_url to link to")
         if b.get("supplements") and not b.get("link"):
             p.error(f"{where}: 'supplements' needs a 'link' (the text on the other book's card)")
         if b.get("link") and not b.get("supplements"):
@@ -243,6 +248,9 @@ def book_links(cat, b):
     for extra in cat.extras.get(b["id"], []):
         items.append(link_li(doi_url(extra["doi"]), extra["link"], "free",
                              f"{full_title(extra)}, free on Zenodo"))
+    if b.get("free_url"):
+        text = b.get("free_label", "Free download")
+        items.append(link_li(b["free_url"], text, "free", f"{name}, {text.lower()}"))
     if b.get("code"):
         items.append(link_li(b["code"], "Companion code", "code", f"{name}, companion code on GitHub"))
     return f'<ul class="links">{"".join(items)}</ul>'
@@ -290,7 +298,8 @@ def plays_table(cat, books):
 
 def shelf_body(cat, shelf):
     books = cat.shown_on(shelf["slug"])
-    sell = [b for b in books if b.get("kindle") or b.get("paperback")]
+    # Cards: titles on Amazon, and free downloads kept outside Zenodo (free_url).
+    sell = [b for b in books if b.get("kindle") or b.get("paperback") or b.get("free_url")]
     out = [f'<h1>{esc(shelf["title"])}</h1>']
     if shelf.get("intro"):
         out.append(f'<p class="lead">{esc(shelf["intro"])}</p>')
@@ -344,11 +353,14 @@ def home_body(cat):
         books = cat.shown_on(s["slug"])
         on_amazon = sum(1 for b in books if b.get("kindle") or b.get("paperback"))
         free = sum(1 for b in books if b.get("doi"))
+        downloads = sum(1 for b in books if b.get("free_url") and not (b.get("kindle") or b.get("paperback")))
         counts = []
         if on_amazon:
             counts.append(f"{on_amazon} on Amazon")
         if free:
             counts.append(f"{free} free on Zenodo")
+        if downloads:
+            counts.append(f"{downloads} free download" + ("s" if downloads > 1 else ""))
         out.append(f'<a class="shelf" href="{esc(s["slug"])}/"><span class="title">{esc(s["title"])}</span>'
                    f'<span class="intro">{esc(s.get("intro", ""))}</span>'
                    f'<span class="count">{esc(" · ".join(counts))}</span></a>')
@@ -482,6 +494,8 @@ def check_output(cat, pages):
                 if t in blob:
                     p.error(f"hidden '{b['id']}' leaked: {t} appears in the site")
             continue
+        if b.get("free_url"):
+            targets.append(b["free_url"])
         homes = [f"{b['shelf']}/index.html"]
         if b.get("show") == "featured":
             homes.append("index.html")

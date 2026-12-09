@@ -16,6 +16,8 @@
 #   supplements the id of the book this free record goes with; it then also appears on that book's card
 #   link        link text used on that book's card (for example "Free quick-start guide")
 #   code        companion code repository
+#   free_url    an https:// link to a free file kept outside Zenodo (e.g. a PDF on a GitHub Pages
+#               project site);  free_label  its link text (default "Free download")
 #   number      a small label above the title, such as "Book 3"
 #   author      only for books by other authors (Shakespeare, Dickens, Poe ...)
 #   play, kind  Shakespeare only: the play, and "annotated" or "guide"; the shelf pairs them in one row
@@ -35,7 +37,7 @@ url = "https://nicholaskarlson.github.io"
 # Amazon store, so this one line moves the whole site to another store, e.g. "www.amazon.ca".
 amazon = "www.amazon.com"
 tagline = "Books by Nicholas Elliott Karlson"
-intro = "Statistics and research methods, practical AI, Shakespeare, and annotated classics. The books are on Amazon; the free editions, guides and workbooks are on Zenodo."
+intro = "Statistics and research methods, practical AI, Shakespeare, annotated classics, and history. The books are on Amazon; the free editions, guides and workbooks are on Zenodo."
 email = "nicholaskarlson@gmail.com"
 github = "https://github.com/nicholaskarlson"
 youtube = "https://www.youtube.com/@nicholaskarlson"
@@ -76,6 +78,12 @@ intro = "Annotated editions of classic stories, and the Dickens Historical Editi
 groups = ["Dickens Historical Editions", "Great Literature"]
 
 [[shelf]]
+slug = "history"
+title = "NEKpress History Series"
+menu = "History"
+intro = "Narrative history from real records, with the evidence shown: not just what happened, but how we know. Each book stands on its own. The books are listed here as they are published."
+
+[[shelf]]
 slug = "code"
 title = "Code and Story Games"
 menu = "Code"
@@ -93,6 +101,41 @@ slug = "other"
 title = "Other"
 menu = "Other"
 intro = ""
+
+# ================================================================ NEKpress History Series
+# The books are hidden until they are live on Amazon: then add their ASINs and delete the
+# show = "hidden" line. The worksheet's PDF is kept in the public repository
+# nicholaskarlson/nekpress-history-series (its own GitHub Pages site; never name a shelf
+# "nekpress-history-series").
+
+[[book]]
+id = "weekend-family-detective"
+title = "The Weekend Family Detective"
+subtitle = "A Free One-Page Worksheet"
+shelf = "history"
+blurb = "Seven red flags to check in any family tree, and the grandparent check for a DNA estimate. From The Strangers Who Made Us; free to print, copy and share."
+free_url = "https://nicholaskarlson.github.io/nekpress-history-series/the-weekend-family-detective-worksheet.pdf"
+free_label = "Free worksheet (PDF)"
+
+[[book]]
+id = "strangers-who-made-us"
+title = "The Strangers Who Made Us"
+subtitle = "Uncovering the Lives, DNA Clues, and American History Hidden in Your Family Tree"
+shelf = "history"
+blurb = "Four families who crossed oceans and frontiers to meet in one household, and how to check the records behind your own tree."
+free_url = "https://nicholaskarlson.github.io/nekpress-history-series/the-weekend-family-detective-worksheet.pdf"
+free_label = "Free worksheet"
+show = "hidden"
+status = "paperback in proof (8 Dec 2026); add the ASINs when live and delete show"
+
+[[book]]
+id = "no-doubt-a-soldier"
+title = "No Doubt a Soldier"
+subtitle = "African American Patriots of the Revolution, in Their Own Sworn Words"
+shelf = "history"
+blurb = "Twelve African American patriots of the Revolution, from Massachusetts to South Carolina, in the words of their own pension files."
+show = "hidden"
+status = "paperback to proof (Dec 2026); add the ASINs when live and delete show"
 
 # ================================================================ Statistics and Research Methods
 

@@ -33,6 +33,13 @@ publishes the result.
   on Zenodo" list, but its DOI is written only once.
 - **Shakespeare is one row per play.** Each annotated edition and its dictionary, pronunciation and
   study guide share a row, and the plays are grouped as in the First Folio.
+- **A free file kept outside Zenodo** (added December 8, 2026) has `free_url`, an `https://`
+  link, and `free_label`, its link text (default "Free download"). It shows as a green link on its
+  card, and a title with only a `free_url` still gets a card. The first is the worksheet from *The
+  Strangers Who Made Us*, kept in the public repository `nicholaskarlson/nekpress-history-series`,
+  which GitHub publishes as its own project site at
+  https://nicholaskarlson.github.io/nekpress-history-series/. Both history books are printed with
+  this site's address beside NEKpress.ca, so keep both working.
 - **No prices.** They differ from store to store and they change, so the pages link to Amazon and
   let Amazon show the price.
 
@@ -46,6 +53,7 @@ publishes the result.
 | publish a draft | add its ASINs and delete `show = "hidden"` |
 | change the Amazon store | edit `amazon` in `[site]` |
 | add a shelf | add a `[[shelf]]` and point books at its slug |
+| list a free file kept outside Zenodo | give the entry `free_url` (and `free_label` for the link text) |
 
 Then run `python3 build.py`, and commit and push. On GitHub you can also edit `catalog.toml` in the
 browser and commit. The workflow builds and checks the site and publishes it. If a check fails,
@@ -78,6 +86,7 @@ SITE_OK titles=64 shown=58 hidden=6 featured=2 pages=7 amazon_links=75 doi_links
   - a malformed ASIN or DOI, or one used twice;
   - a shelf or group that doesn't exist;
   - a shown title with nothing to link to;
+  - a `free_url` that is not `https://`, or a `free_label` without one;
   - a `supplements` that points nowhere;
   - two study guides for the same play.
 - **In the built site:**
@@ -103,4 +112,5 @@ SITE_OK titles=64 shown=58 hidden=6 featured=2 pages=7 amazon_links=75 doi_links
 repos/nicholaskarlson/nicholaskarlson.github.io/pages -f build_type=workflow`.)
 
 A shelf's slug becomes a folder at the root of the site (`/statistics/`), so never give a shelf the
-name of a repository that has its own Pages site, such as `longitudinal`.
+name of a repository that has its own Pages site, such as `longitudinal` or
+`nekpress-history-series`.
