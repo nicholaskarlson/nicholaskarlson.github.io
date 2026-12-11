@@ -32,7 +32,7 @@ title = "NEKpress"
 author = "Nicholas Elliott Karlson"
 # The permanent address. Canonical links and the sitemap use it. Do not give this repository a
 # custom domain: that would make every github.io link redirect to the domain. nekpress.ca
-# forwards here from its own repository, nicholaskarlson/nekpress-ca (see README.md).
+# shows a copy of this site, pushed by the workflow to nicholaskarlson/nekpress-ca (see README.md).
 url = "https://nicholaskarlson.github.io"
 # Every Amazon link is built as https://<amazon>/dp/<ASIN>. KDP ASINs are the same in every
 # Amazon store, so this one line moves the whole site to another store, e.g. "www.amazon.ca".

@@ -1,4 +1,6 @@
 # Check the catalog and build the site on every pull request; publish it from main.
+# After publishing, the mirror job copies the same pages to nicholaskarlson/nekpress-ca,
+# which GitHub Pages serves at nekpress.ca (see README.md).
 name: Site
 
 on:
@@ -44,3 +46,55 @@ jobs:
       - name: Publish to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  mirror:
+    # The same pages at nekpress.ca: pushed to the "site" branch of nicholaskarlson/nekpress-ca,
+    # whose Pages are served at nekpress.ca. This repository itself never has a custom domain.
+    # Needs the secret NEKPRESS_CA_DEPLOY_KEY: the private half of a write deploy key on nekpress-ca.
+    if: github.event_name != 'pull_request'
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that the deploy key is set
+        env:
+          KEY_SET: ${{ secrets.NEKPRESS_CA_DEPLOY_KEY != '' }}
+        run: |
+          if [ "$KEY_SET" != "true" ]; then
+            echo "::error::The secret NEKPRESS_CA_DEPLOY_KEY is missing, so nekpress.ca was not updated (github.io was). See README.md."
+            exit 1
+          fi
+
+      - name: Checkout the site
+        uses: actions/checkout@v4
+
+      - name: Build the site again (the same commit gives the same pages)
+        run: python3 build.py
+
+      - name: Checkout nekpress-ca
+        uses: actions/checkout@v4
+        with:
+          repository: nicholaskarlson/nekpress-ca
+          ref: main
+          path: nekpress-ca
+          ssh-key: ${{ secrets.NEKPRESS_CA_DEPLOY_KEY }}
+
+      - name: Publish the copy to the "site" branch of nekpress-ca
+        run: |
+          set -euo pipefail
+          rm -rf mirror
+          cp -a _site mirror
+          # An address with no page here (a project site such as /nekpress-history-series/,
+          # or a typo) forwards to the same path on nicholaskarlson.github.io.
+          cp nekpress-ca/404.html mirror/404.html
+          echo "nekpress.ca" > mirror/CNAME
+          touch mirror/.nojekyll
+          cd nekpress-ca
+          git checkout -q --orphan site
+          git rm -rfq .
+          cp -a ../mirror/. .
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -qm "Copy of nicholaskarlson.github.io at ${GITHUB_SHA::7}"
+          git push --force origin site
+          echo "MIRROR_OK files=$(git ls-files | wc -l) commit=${GITHUB_SHA::7}"

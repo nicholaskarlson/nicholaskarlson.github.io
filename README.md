@@ -10,8 +10,31 @@ would redirect to that domain, and a lapsed domain would break them all. nekpres
 depends on the GitHub username, so don't rename the account. The most permanent pointers of all
 are the Zenodo DOIs, so keep citing those in books too.
 
-## How nekpress.ca points here (since December 10, 2026)
+There is no WordPress, database or theme. `catalog.toml` lists every title. `build.py` (Python
+standard library only) checks it, writes the pages into `_site/`, checks what it wrote, and GitHub
+publishes the result.
 
+## How nekpress.ca shows this site (since December 10, 2026)
+
+- **What a visitor sees:** nekpress.ca shows a copy of this site, with nekpress.ca in the address
+  bar. Every time the "Site" workflow publishes github.io, its last job, `mirror`, pushes the same
+  pages to the `site` branch of the small repository `nicholaskarlson/nekpress-ca`. GitHub Pages
+  serves that branch at nekpress.ca.
+- **Addresses the site has no page for** forward to the same path here, for example a project site
+  such as nekpress.ca/nekpress-history-series/. They come from the copy's `404.html`, which is taken
+  from `nekpress-ca`'s `main` branch.
+- **Search engines:** every page's canonical link names nicholaskarlson.github.io, so they list
+  this address.
+- **If nekpress.ca ever lapses,** only the copy stops; nothing on this site changes. If the mirror
+  job fails, github.io is already published and nekpress.ca keeps the previous copy until the next
+  run.
+- **The key:** the job pushes with a deploy key.
+  - Its public half is on `nekpress-ca` (Settings → Deploy keys, write access).
+  - Its private half is this repository's Actions secret `NEKPRESS_CA_DEPLOY_KEY`.
+  - Deploy keys don't expire. To replace one, make a new pair, add the public half to `nekpress-ca`,
+    set the secret again, and delete the old key.
+- **To fall back to plain forwarding:** set `nekpress-ca`'s Pages branch back to `main`. Its
+  `index.html` and `404.html` forward every address to the same path here.
 - **The domain:** nekpress.ca is registered at Namecheap, paid to February 22, 2030, with
   auto-renew on.
 - **Its DNS** (Namecheap, Advanced DNS) points at GitHub Pages:
@@ -19,18 +42,8 @@ are the Zenodo DOIs, so keep citing those in books too.
   - a CNAME for `www` to `nicholaskarlson.github.io`;
   - GitHub's TXT record `_github-pages-challenge-nicholaskarlson`. It keeps the domain verified on
     the account, so leave it in place.
-- **The domain belongs to the small repository `nicholaskarlson/nekpress-ca`**, not to this one. Its
-  two pages forward every address to the same path here:
-  - nekpress.ca opens https://nicholaskarlson.github.io/;
-  - nekpress.ca/history/ opens the History page;
-  - the worksheet's NEKpress.ca address opens its PDF.
-- **If nekpress.ca ever lapses,** only that forwarding stops; nothing on this site changes.
 - **The 10 December 2026 slip:** that evening the domain was set on this repository for a few
   hours, against the rule above, and moved to `nekpress-ca` the same night.
-
-There is no WordPress, database or theme. `catalog.toml` lists every title. `build.py` (Python
-standard library only) checks it, writes the pages into `_site/`, checks what it wrote, and GitHub
-publishes the result.
 
 ## How the links are handled
 
