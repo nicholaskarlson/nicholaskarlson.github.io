@@ -31,7 +31,8 @@
 title = "NEKpress"
 author = "Nicholas Elliott Karlson"
 # The permanent address. Canonical links and the sitemap use it. Do not give this repository a
-# custom domain: that would make every github.io link redirect to the domain.
+# custom domain: that would make every github.io link redirect to the domain. nekpress.ca
+# forwards here from its own repository, nicholaskarlson/nekpress-ca (see README.md).
 url = "https://nicholaskarlson.github.io"
 # Every Amazon link is built as https://<amazon>/dp/<ASIN>. KDP ASINs are the same in every
 # Amazon store, so this one line moves the whole site to another store, e.g. "www.amazon.ca".
@@ -103,19 +104,10 @@ menu = "Other"
 intro = ""
 
 # ================================================================ NEKpress History Series
-# The books are hidden until they are live on Amazon: then add their ASINs and delete the
-# show = "hidden" line. The worksheet's PDF is kept in the public repository
-# nicholaskarlson/nekpress-history-series (its own GitHub Pages site; never name a shelf
-# "nekpress-history-series").
-
-[[book]]
-id = "weekend-family-detective"
-title = "The Weekend Family Detective"
-subtitle = "A Free One-Page Worksheet"
-shelf = "history"
-blurb = "Seven red flags to check in any family tree, and the grandparent check for a DNA estimate. From The Strangers Who Made Us; free to print, copy and share."
-free_url = "https://nicholaskarlson.github.io/nekpress-history-series/the-weekend-family-detective-worksheet.pdf"
-free_label = "Free worksheet (PDF)"
+# A book stays hidden until it is live on Amazon: then add its ASINs and delete the
+# show = "hidden" line. Add each Kindle ASIN when the eBook is live (kindle = "B0...").
+# The worksheet's PDF is kept in the public repository nicholaskarlson/nekpress-history-series
+# (its own GitHub Pages site; never name a shelf "nekpress-history-series").
 
 [[book]]
 id = "strangers-who-made-us"
@@ -126,7 +118,16 @@ blurb = "Four families who crossed oceans and frontiers to meet in one household
 free_url = "https://nicholaskarlson.github.io/nekpress-history-series/the-weekend-family-detective-worksheet.pdf"
 free_label = "Free worksheet"
 show = "hidden"
-status = "paperback in proof (8 Dec 2026); add the ASINs when live and delete show"
+status = "paperback saved as a KDP draft; submit after the weekly limit resets (Sat 12 Dec 2026, 4 PM PST), then add the ASINs and delete show"
+
+[[book]]
+id = "old-soldiers-remember"
+title = "The Old Soldiers Remember"
+subtitle = "Uncovering the Revolutionary War in Pension Files, Sworn Memories, and Your Family’s Soldier"
+shelf = "history"
+blurb = "Twelve Revolutionary War pension files, sworn decades after the war, set against the muster rolls, pay records and letters of the time."
+paperback = "B0HVM1TSBN"
+status = "paperback live 10 Dec 2026; add the Kindle ASIN when the eBook is live"
 
 [[book]]
 id = "no-doubt-a-soldier"
@@ -134,8 +135,17 @@ title = "No Doubt a Soldier"
 subtitle = "African American Patriots of the Revolution, in Their Own Sworn Words"
 shelf = "history"
 blurb = "Twelve African American patriots of the Revolution, from Massachusetts to South Carolina, in the words of their own pension files."
-show = "hidden"
-status = "paperback to proof (Dec 2026); add the ASINs when live and delete show"
+paperback = "B0HVLR9CJ7"
+status = "paperback live 10 Dec 2026; add the Kindle ASIN when the eBook is live"
+
+[[book]]
+id = "weekend-family-detective"
+title = "The Weekend Family Detective"
+subtitle = "A Free One-Page Worksheet"
+shelf = "history"
+blurb = "Seven red flags to check in any family tree, and the grandparent check for a DNA estimate. From The Strangers Who Made Us; free to print, copy and share."
+free_url = "https://nicholaskarlson.github.io/nekpress-history-series/the-weekend-family-detective-worksheet.pdf"
+free_label = "Free worksheet (PDF)"
 
 # ================================================================ Statistics and Research Methods
 

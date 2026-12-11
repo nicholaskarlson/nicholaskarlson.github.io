@@ -10,6 +10,24 @@ would redirect to that domain, and a lapsed domain would break them all. nekpres
 depends on the GitHub username, so don't rename the account. The most permanent pointers of all
 are the Zenodo DOIs, so keep citing those in books too.
 
+## How nekpress.ca points here (since December 10, 2026)
+
+- **The domain:** nekpress.ca is registered at Namecheap, paid to February 22, 2030, with
+  auto-renew on.
+- **Its DNS** (Namecheap, Advanced DNS) points at GitHub Pages:
+  - four A records for `@`: 185.199.108.153, 185.199.109.153, 185.199.110.153 and 185.199.111.153;
+  - a CNAME for `www` to `nicholaskarlson.github.io`;
+  - GitHub's TXT record `_github-pages-challenge-nicholaskarlson`. It keeps the domain verified on
+    the account, so leave it in place.
+- **The domain belongs to the small repository `nicholaskarlson/nekpress-ca`**, not to this one. Its
+  two pages forward every address to the same path here:
+  - nekpress.ca opens https://nicholaskarlson.github.io/;
+  - nekpress.ca/history/ opens the History page;
+  - the worksheet's NEKpress.ca address opens its PDF.
+- **If nekpress.ca ever lapses,** only that forwarding stops; nothing on this site changes.
+- **The 10 December 2026 slip:** that evening the domain was set on this repository for a few
+  hours, against the rule above, and moved to `nekpress-ca` the same night.
+
 There is no WordPress, database or theme. `catalog.toml` lists every title. `build.py` (Python
 standard library only) checks it, writes the pages into `_site/`, checks what it wrote, and GitHub
 publishes the result.
@@ -17,7 +35,8 @@ publishes the result.
 ## How the links are handled
 
 - **One entry per title.** All 56 titles on the KDP Bookshelf (November 26, 2026) and the 8 free
-  records that exist only on Zenodo are in `catalog.toml`, 64 entries in all.
+  records that exist only on Zenodo are in `catalog.toml`, 64 entries in all. The History Series
+  entries were added later (68 entries on December 10, 2026).
 - **Every title has a shelf and a visibility.** `show = "featured"` puts it on its shelf page and
   the home page. `"listed"` (the default) puts it on its shelf page. `"hidden"` keeps it in the
   catalog as a record but leaves it off the site entirely, and the build checks that none of its
@@ -38,8 +57,8 @@ publishes the result.
   card, and a title with only a `free_url` still gets a card. The first is the worksheet from *The
   Strangers Who Made Us*, kept in the public repository `nicholaskarlson/nekpress-history-series`,
   which GitHub publishes as its own project site at
-  https://nicholaskarlson.github.io/nekpress-history-series/. Both history books are printed with
-  this site's address beside NEKpress.ca, so keep both working.
+  https://nicholaskarlson.github.io/nekpress-history-series/. The History Series books are printed
+  with this site's address beside NEKpress.ca, so keep both working (see above).
 - **No prices.** They differ from store to store and they change, so the pages link to Amazon and
   let Amazon show the price.
 
