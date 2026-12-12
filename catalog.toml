@@ -126,8 +126,9 @@ title = "The Old Soldiers Remember"
 subtitle = "Uncovering the Revolutionary War in Pension Files, Sworn Memories, and Your Family’s Soldier"
 shelf = "history"
 blurb = "Twelve Revolutionary War pension files, sworn decades after the war, set against the muster rolls, pay records and letters of the time."
+kindle = "B0HVR71Q4J"
 paperback = "B0HVM1TSBN"
-status = "paperback live 10 Dec 2026; add the Kindle ASIN when the eBook is live"
+status = "paperback live 10 Dec 2026; Kindle live 12 Dec 2026 (KDP Select)"
 
 [[book]]
 id = "no-doubt-a-soldier"
@@ -135,8 +136,9 @@ title = "No Doubt a Soldier"
 subtitle = "African American Patriots of the Revolution, in Their Own Sworn Words"
 shelf = "history"
 blurb = "Twelve African American patriots of the Revolution, from Massachusetts to South Carolina, in the words of their own pension files."
+kindle = "B0HVR7C6F3"
 paperback = "B0HVLR9CJ7"
-status = "paperback live 10 Dec 2026; add the Kindle ASIN when the eBook is live"
+status = "paperback live 10 Dec 2026; Kindle live 12 Dec 2026 (KDP Select)"
 
 [[book]]
 id = "weekend-family-detective"
