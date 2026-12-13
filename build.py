@@ -328,7 +328,7 @@ def shelf_body(cat, shelf):
         free = [b for b in books if b.get("doi")]
         if free:
             out.append('<section class="group"><h2>Free on Zenodo</h2>'
-                       '<p>Open-access editions, quick-start guides and workbooks, each with a DOI.</p>'
+                       '<p>Open-access editions, quick-start guides, lessons and workbooks, each with a DOI.</p>'
                        '<ul class="free-list">')
             for b in free:
                 tail = ""

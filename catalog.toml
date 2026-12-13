@@ -53,7 +53,7 @@ orcid = "0000-0001-7241-1587"
 slug = "statistics"
 title = "Statistics and Research Methods"
 menu = "Statistics"
-intro = "NEKpress Research: Proof-First Guides. Every printed number can be recomputed from public files. The free editions, quick-start guides and workbooks are on Zenodo."
+intro = "NEKpress Research: Proof-First Guides. Every printed number can be recomputed from public files. The free editions, quick-start guides, lessons and workbooks are on Zenodo."
 groups = ["NEKpress Research: Proof-First Guides"]
 free_list = true
 
@@ -332,6 +332,92 @@ shelf = "statistics"
 doi = "10.5281/zenodo.23545881"
 supplements = "predictive"
 link = "Free quick-start guide"
+
+# ---- free preview lessons (December 2026). The Applied lesson goes with a book on Amazon; the
+# others go with books in preparation, so for now they show only in the "Free on Zenodo" list.
+# When a book goes on sale, add its own entry and give its lesson supplements = "<book id>" and
+# link = "Free preview lesson".
+
+[[book]]
+id = "lesson-applied"
+title = "Applied Statistics with Python and R"
+subtitle = "From Question to Defensible Result: A Free Preview Lesson"
+shelf = "statistics"
+doi = "10.5281/zenodo.25043377"
+supplements = "applied"
+link = "Free preview lesson"
+status = "published on Zenodo 10 Dec 2026 (version 1, 10.5281/zenodo.25043378); concept DOI from the record's Cite all versions box"
+
+[[book]]
+id = "lesson-claim-ceiling"
+title = "The Claim Ceiling"
+subtitle = "A Free Preview Lesson"
+shelf = "statistics"
+doi = "10.5281/zenodo.25039658"
+version_doi = true
+status = "published on Zenodo 10 Dec 2026 (version 1); book in preparation: The Claim Ceiling: How Design, Measurement, and Verification Decide What Statistics Can Say"
+
+[[book]]
+id = "lesson-survey"
+title = "Survey Reasoning"
+subtitle = "Who Does the Number Describe? A Free Preview Lesson"
+shelf = "statistics"
+doi = "10.5281/zenodo.24949300"
+version_doi = true
+status = "published on Zenodo 7 Dec 2026 (version 1); book in preparation: Survey Reasoning with Statistics: Sampling Design, Weights, and Design-Based Inference"
+
+[[book]]
+id = "lesson-missing-data"
+title = "Missing-Data Reasoning with Statistics"
+subtitle = "A Free Preview Lesson"
+shelf = "statistics"
+doi = "10.5281/zenodo.24983195"
+version_doi = true
+status = "published on Zenodo 8 Dec 2026 (version 1); book in preparation: Missing-Data Reasoning with Statistics: Mechanisms, Multiple Imputation, and Sensitivity Analysis"
+
+[[book]]
+id = "lesson-measurement"
+title = "Measurement Reasoning with Statistics"
+subtitle = "A Free Preview Lesson"
+shelf = "statistics"
+doi = "10.5281/zenodo.25020699"
+version_doi = true
+status = "published on Zenodo 9 Dec 2026 (version 1); book in preparation: Measurement Reasoning with Statistics: Reliability, Factor Analysis, Item Response Theory, and Measurement Invariance (provisional subtitle)"
+
+[[book]]
+id = "lesson-longitudinal"
+title = "Longitudinal Reasoning"
+subtitle = "Who Changed? A Free Preview Lesson"
+shelf = "statistics"
+doi = "10.5281/zenodo.24960968"
+status = "published on Zenodo 7 Dec 2026 (version 1, 10.5281/zenodo.24960969); book in preparation: Longitudinal Reasoning with Statistics; concept DOI from the record's Cite all versions box"
+
+[[book]]
+id = "lesson-model-based"
+title = "Model-Based Reasoning with Statistics"
+subtitle = "A Free Preview Lesson"
+shelf = "statistics"
+doi = "10.5281/zenodo.25029085"
+version_doi = true
+status = "published on Zenodo 9 Dec 2026 (version 1); book in preparation: Model-Based Reasoning with Statistics: Logistic, Ordinal, and Count Regression, Power by Simulation, and Equivalence Tests"
+
+[[book]]
+id = "lesson-structural"
+title = "Structural Reasoning"
+subtitle = "What Does the Arrow Claim? A Free Preview Lesson"
+shelf = "statistics"
+doi = "10.5281/zenodo.25037430"
+version_doi = true
+status = "published on Zenodo 10 Dec 2026 (version 1); book in preparation: Structural Reasoning with Statistics"
+
+[[book]]
+id = "lesson-synthesis"
+title = "Research Synthesis"
+subtitle = "A Free Preview Lesson"
+shelf = "statistics"
+doi = "10.5281/zenodo.24964250"
+version_doi = true
+status = "published on Zenodo 8 Dec 2026 (version 1); book in preparation: Meta-Analytic Reasoning with Statistics"
 
 [[book]]
 id = "esdot-manual"

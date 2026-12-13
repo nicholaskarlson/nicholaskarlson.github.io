@@ -49,7 +49,8 @@ publishes the result.
 
 - **One entry per title.** All 56 titles on the KDP Bookshelf (November 26, 2026) and the 8 free
   records that exist only on Zenodo are in `catalog.toml`, 64 entries in all. The History Series
-  entries were added later (68 entries on December 10, 2026).
+  entries were added later (68 entries on December 10, 2026), and nine free preview lessons on
+  December 13 (77 entries).
 - **Every title has a shelf and a visibility.** `show = "featured"` puts it on its shelf page and
   the home page. `"listed"` (the default) puts it on its shelf page. `"hidden"` keeps it in the
   catalog as a record but leaves it off the site entirely, and the build checks that none of its
@@ -60,9 +61,9 @@ publishes the result.
   `https://<amazon>/dp/<ASIN>`, and `amazon` is set once in `[site]`. KDP gives a book the same ASIN
   in every Amazon store, so changing `www.amazon.com` to `www.amazon.ca` moves the whole site to
   the other store. Every Zenodo link is `https://doi.org/<DOI>`.
-- **Free records attach to their book.** A quick-start guide, workbook or teacher's guide has
-  `supplements = "<book id>"`. It then shows as a green link on that book's card and in the "Free
-  on Zenodo" list, but its DOI is written only once.
+- **Free records attach to their book.** A quick-start guide, workbook, teacher's guide or preview
+  lesson has `supplements = "<book id>"`. It then shows as a green link on that book's card and in
+  the "Free on Zenodo" list, but its DOI is written only once.
 - **Shakespeare is one row per play.** Each annotated edition and its dictionary, pronunciation and
   study guide share a row, and the plays are grouped as in the First Folio.
 - **A free file kept outside Zenodo** (added December 8, 2026) has `free_url`, an `https://`
@@ -91,10 +92,10 @@ Then run `python3 build.py`, and commit and push. On GitHub you can also edit `c
 browser and commit. The workflow builds and checks the site and publishes it. If a check fails,
 nothing is published and the old site stays up.
 
-**Four DOIs are still version DOIs** (`version_doi = true`), so each time they link to that one
-version: *Establishing Facts*, the Causal open edition, and the two jamovi workbooks. Each record's
-page on Zenodo shows the concept DOI under "Cite all versions". Paste it in and delete the
-`version_doi` line. The build prints a reminder until all four are done.
+**Eleven DOIs are still version DOIs** (`version_doi = true`), so each time they link to that one
+version: *Establishing Facts*, the Causal open edition, the two jamovi workbooks, and seven of the
+free preview lessons. Each record's page on Zenodo shows the concept DOI under "Cite all versions".
+Paste it in and delete the `version_doi` line. The build prints a reminder until all are done.
 
 ## Build and preview on your computer
 
@@ -108,7 +109,7 @@ python3 build.py --check              # check catalog.toml only
 `pip install tomli` first, or let GitHub do the building. A good build ends with a line like this:
 
 ```
-SITE_OK titles=68 shown=62 hidden=6 featured=2 pages=8 amazon_links=81 doi_links=23
+SITE_OK titles=77 shown=71 hidden=6 featured=2 pages=8 amazon_links=81 doi_links=33
 ```
 
 ## What the checks catch
