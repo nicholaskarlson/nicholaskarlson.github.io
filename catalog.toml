@@ -117,8 +117,9 @@ shelf = "history"
 blurb = "Four families who crossed oceans and frontiers to meet in one household, and how to check the records behind your own tree."
 free_url = "https://nicholaskarlson.github.io/nekpress-history-series/the-weekend-family-detective-worksheet.pdf"
 free_label = "Free worksheet"
-show = "hidden"
-status = "paperback saved as a KDP draft; submit after the weekly limit resets (Sat 12 Dec 2026, 4 PM PST), then add the ASINs and delete show"
+kindle = "B0HTMG42VV"
+paperback = "B0HVX92VFM"
+status = "paperback and Kindle live 13 Dec 2026 (Kindle in KDP Select)"
 
 [[book]]
 id = "old-soldiers-remember"
