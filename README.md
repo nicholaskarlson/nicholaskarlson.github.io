@@ -49,8 +49,8 @@ publishes the result.
 
 - **One entry per title.** All 56 titles on the KDP Bookshelf (November 26, 2026) and the 8 free
   records that exist only on Zenodo are in `catalog.toml`, 64 entries in all. The History Series
-  entries were added later (68 entries on December 10, 2026), and nine free preview lessons on
-  December 13 (77 entries).
+  entries were added later (68 entries on December 10, 2026), nine free preview lessons on
+  December 13 (77 entries), and *Proof of Marriage* that evening (78 entries).
 - **Every title has a shelf and a visibility.** `show = "featured"` puts it on its shelf page and
   the home page. `"listed"` (the default) puts it on its shelf page. `"hidden"` keeps it in the
   catalog as a record but leaves it off the site entirely, and the build checks that none of its
@@ -109,7 +109,7 @@ python3 build.py --check              # check catalog.toml only
 `pip install tomli` first, or let GitHub do the building. A good build ends with a line like this:
 
 ```
-SITE_OK titles=77 shown=71 hidden=6 featured=2 pages=8 amazon_links=81 doi_links=33
+SITE_OK titles=78 shown=72 hidden=6 featured=2 pages=8 amazon_links=82 doi_links=33
 ```
 
 ## What the checks catch

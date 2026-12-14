@@ -142,6 +142,15 @@ paperback = "B0HVLR9CJ7"
 status = "paperback live 10 Dec 2026; Kindle live 12 Dec 2026 (KDP Select)"
 
 [[book]]
+id = "proof-of-marriage"
+title = "Proof of Marriage"
+subtitle = "Twelve Revolutionary War Widows and the Records That Proved Their Claims"
+shelf = "history"
+blurb = "How twelve Revolutionary War widows, or their children, proved a marriage half a century later: a family Bible, a sampler, a record in German, the sworn word of neighbors."
+kindle = "B0HTKMQVDQ"
+status = "Kindle live 13 Dec 2026 PST (KDP Select); paperback in review (ISBN 9798152254730); add its ASIN when live"
+
+[[book]]
 id = "weekend-family-detective"
 title = "The Weekend Family Detective"
 subtitle = "A Free One-Page Worksheet"
