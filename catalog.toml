@@ -82,7 +82,8 @@ groups = ["Dickens Historical Editions", "Great Literature"]
 slug = "history"
 title = "NEKpress History Series"
 menu = "History"
-intro = "Narrative history from real records, with the evidence shown: not just what happened, but how we know. Each book stands on its own. The books are listed here as they are published."
+# The last two sentences are for the Christmas season 2026: take them out after 25 December.
+intro = "Narrative history from real records, with the evidence shown: not just what happened, but how we know. Each book stands on its own. The books are listed here as they are published. Giving a Revolutionary ancestor’s story this Christmas? The Old Soldiers Remember and Proof of Marriage go well together: the soldiers’ side of the pension files, and the widows’."
 
 [[shelf]]
 slug = "code"
