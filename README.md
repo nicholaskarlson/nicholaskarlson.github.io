@@ -87,6 +87,7 @@ publishes the result.
 | change the Amazon store | edit `amazon` in `[site]` |
 | add a shelf | add a `[[shelf]]` and point books at its slug |
 | list a free file kept outside Zenodo | give the entry `free_url` (and `free_label` for the link text) |
+| put a seasonal notice on a shelf | give the `[[shelf]]` `notice` (and `notice_title` for its heading); words between `*asterisks*` print in bold. It shows in a box on that shelf's page and on the home page; delete the two lines when the season is over |
 
 Then run `python3 build.py`, and commit and push. On GitHub you can also edit `catalog.toml` in the
 browser and commit. The workflow builds and checks the site and publishes it. If a check fails,
@@ -122,6 +123,7 @@ SITE_OK titles=78 shown=72 hidden=6 featured=2 pages=8 amazon_links=82 doi_links
   - a `free_url` that is not `https://`, or a `free_label` without one;
   - a `supplements` that points nowhere;
   - two study guides for the same play.
+  - a shelf's `notice_title` without a `notice`, or a `notice` with an unpaired `*`.
 - **In the built site:**
   - a shown title whose links are missing from its page;
   - a hidden title's ASIN or DOI on any page;

@@ -74,6 +74,23 @@ main.wrap { padding-top: 2.25rem; padding-bottom: 3.5rem; }
 h1 { font-size: clamp(1.9rem, 4vw, 2.5rem); line-height: 1.15; margin: 0 0 0.6rem; font-weight: 700; }
 .lead { font-size: 1.15rem; color: var(--muted); max-width: 44rem; margin: 0 0 1.5rem; }
 
+/* a shelf's seasonal notice (catalog.toml: notice_title, notice); also on the home page */
+.notice {
+  position: relative; max-width: 44rem; margin: 0 0 1.75rem; padding: 1.15rem 1.25rem 1rem;
+  background: var(--card); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden;
+}
+.notice::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 16px, var(--free) 16px 32px);
+}
+.notice .notice-title {
+  font-family: var(--sans); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--accent); margin: 0.2rem 0 0.35rem;
+}
+.notice p { margin: 0; font-size: 1.12rem; line-height: 1.5; }
+.notice strong { color: var(--free); }
+.notice .notice-link { display: inline-block; margin-top: 0.55rem; font-family: var(--sans); font-size: 0.9rem; }
+
 .group { margin-top: 2.5rem; padding-top: 1.4rem; border-top: 1px solid var(--rule); }
 .group > h2 { font-size: 1.4rem; line-height: 1.25; margin: 0 0 1.1rem; font-weight: 700; }
 .group > p { margin: -0.4rem 0 1rem; color: var(--muted); }

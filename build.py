@@ -37,7 +37,7 @@ BOOK_KEYS = {
     "version_doi", "doi_label", "supplements", "link", "code", "number", "author", "play",
     "kind", "blurb", "status", "disclaimer", "free_url", "free_label",
 }
-SHELF_KEYS = {"slug", "title", "menu", "intro", "groups", "layout", "free_list"}
+SHELF_KEYS = {"slug", "title", "menu", "intro", "groups", "layout", "free_list", "notice_title", "notice"}
 SITE_KEYS = {"title", "author", "url", "amazon", "tagline", "intro", "email", "github",
              "youtube", "zenodo", "orcid"}
 SITE_REQUIRED = {"title", "author", "url", "amazon"}
@@ -101,6 +101,10 @@ def check_catalog(cat):
                 p.error(f"{where}: missing '{key}'")
         if sh.get("layout") not in (None, "plays"):
             p.error(f"{where}: layout must be \"plays\" or left out")
+        if sh.get("notice_title") and not sh.get("notice"):
+            p.error(f"{where}: notice_title without a notice")
+        if sh.get("notice") and str(sh["notice"]).count("*") % 2:
+            p.error(f"{where}: notice has an unpaired * (each *title* needs two)")
         slugs[slug] = sh
 
     ids, asins, dois, plays = {}, {}, {}, {}
@@ -189,6 +193,18 @@ def check_catalog(cat):
 
 def esc(text):
     return html.escape(str(text), quote=True)
+
+
+def notice_html(shelf, link=None):
+    """A shelf's seasonal notice: a framed box with a heading, its *titles* in bold."""
+    parts = esc(shelf["notice"]).split("*")
+    text = "".join(f"<strong>{t}</strong>" if i % 2 else t for i, t in enumerate(parts))
+    title = ""
+    if shelf.get("notice_title"):
+        title = f'<p class="notice-title">{esc(shelf["notice_title"])}</p>'
+    more = f'<a class="notice-link" href="{esc(link)}">See the {esc(shelf["title"])}</a>' if link else ""
+    label = esc(shelf.get("notice_title") or "Notice")
+    return f'<aside class="notice" aria-label="{label}">{title}<p>{text}</p>{more}</aside>'
 
 
 def visible(b):
@@ -303,6 +319,8 @@ def shelf_body(cat, shelf):
     out = [f'<h1>{esc(shelf["title"])}</h1>']
     if shelf.get("intro"):
         out.append(f'<p class="lead">{esc(shelf["intro"])}</p>')
+    if shelf.get("notice"):
+        out.append(notice_html(shelf))
 
     groups = shelf.get("groups", [])
     ungrouped = [b for b in sell if not b.get("group")]
@@ -345,6 +363,9 @@ def home_body(cat):
     out = [f'<h1>{esc(site.get("tagline", site["title"]))}</h1>']
     if site.get("intro"):
         out.append(f'<p class="lead">{esc(site["intro"])}</p>')
+    for s in cat.live_shelves():
+        if s.get("notice"):
+            out.append(notice_html(s, link=f'{s["slug"]}/'))
     featured = [b for b in cat.books if b.get("show") == "featured"]
     if featured:
         out.append('<section class="group"><h2>Start here</h2>' + cards(cat, featured) + "</section>")
