@@ -110,7 +110,7 @@ python3 build.py --check              # check catalog.toml only
 `pip install tomli` first, or let GitHub do the building. A good build ends with a line like this:
 
 ```
-SITE_OK titles=78 shown=72 hidden=6 featured=2 pages=8 amazon_links=82 doi_links=33
+SITE_OK titles=78 shown=72 hidden=6 featured=2 pages=8 amazon_links=83 doi_links=33
 ```
 
 ## What the checks catch
