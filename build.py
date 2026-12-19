@@ -4,6 +4,10 @@
     python3 build.py           check the catalog, write _site/, then check what was written
     python3 build.py --check   check the catalog only (writes nothing)
 
+Besides the shelves, the site has a few standalone pages, such as /fed-guide/ (the course guide
+printed in *Why the Fed Was Built*). Each is a file pages/<slug>.md in a small, checked subset of
+Markdown; see README.md, "Standalone pages".
+
 The output check confirms that every shown title's links (Amazon, DOI, free_url) are on its pages, that no hidden
 title's ASIN or DOI appears anywhere, that every relative link resolves, and that any page
 mentioning AP(R) carries the College Board disclaimer. Any problem stops the build with an
@@ -28,6 +32,7 @@ except ModuleNotFoundError:  # Python 3.10: pip install tomli
 ROOT = pathlib.Path(__file__).resolve().parent
 CATALOG = ROOT / "catalog.toml"
 ASSETS = ROOT / "assets"
+PAGES = ROOT / "pages"
 OUT = ROOT / "_site"
 
 SHOW = {"featured", "listed", "hidden"}
@@ -42,6 +47,8 @@ SITE_KEYS = {"title", "author", "url", "amazon", "tagline", "intro", "email", "g
              "youtube", "zenodo", "orcid"}
 SITE_REQUIRED = {"title", "author", "url", "amazon"}
 RESERVED_SLUGS = {"assets", "index", "404"}
+# Repositories that publish their own GitHub Pages project site: no shelf or page may take the name.
+PROJECT_SITES = {"longitudinal", "nekpress-history-series"}
 
 ASIN_RE = re.compile(r"^B0[0-9A-Z]{8}$")
 DOI_RE = re.compile(r"^10\.5281/zenodo\.[0-9]+$")
@@ -94,6 +101,8 @@ def check_catalog(cat):
             p.error(f"{where}: slug must be lowercase letters, digits and hyphens")
         if slug in RESERVED_SLUGS:
             p.error(f"{where}: slug '{slug}' is reserved")
+        if slug in PROJECT_SITES:
+            p.error(f"{where}: slug '{slug}' is a project site's address")
         if slug in slugs:
             p.error(f"{where}: duplicate slug")
         for key in ("title", "menu"):
@@ -187,6 +196,112 @@ def check_catalog(cat):
         elif target and b.get("show", "listed") != "hidden" and ids[target].get("show", "listed") == "hidden":
             p.note(f"{b['id']}: supplements hidden '{target}', so it shows only in lists")
     return p
+
+
+# ------------------------------------------------------------------ standalone pages
+
+INLINE_LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
+
+
+def load_pages():
+    """{slug: markdown text} for every pages/<slug>.md, in name order."""
+    if not PAGES.is_dir():
+        return {}
+    return {f.stem: f.read_text(encoding="utf-8") for f in sorted(PAGES.glob("*.md"))}
+
+
+def check_pages(pages, cat):
+    p = Problems()
+    shelf_slugs = {s.get("slug") for s in cat.get("shelf", [])}
+    for slug, text in pages.items():
+        where = f"pages/{slug}.md"
+        if not ID_RE.match(slug):
+            p.error(f"{where}: the file name must be lowercase letters, digits and hyphens")
+        if slug in RESERVED_SLUGS or slug in PROJECT_SITES or slug in shelf_slugs:
+            p.error(f"{where}: '{slug}' is reserved, a project site's address, or a shelf's slug")
+        lines = text.splitlines()
+        if not lines or not lines[0].startswith("# "):
+            p.error(f"{where}: the first line must be the title, '# ...'")
+        if sum(1 for line in lines if line.startswith("# ")) > 1:
+            p.error(f"{where}: only one '# ' title")
+        for n, line in enumerate(lines, 1):
+            if line.lstrip().startswith("<"):
+                p.error(f"{where}:{n}: no raw HTML; use the Markdown subset (README.md)")
+            if line.startswith("###"):
+                p.error(f"{where}:{n}: use '## ' for headings; deeper levels are not supported")
+            for _text, href in INLINE_LINK_RE.findall(line):
+                if href.startswith("http://"):
+                    p.error(f"{where}:{n}: insecure link {href}")
+            if INLINE_LINK_RE.sub("", line).count("*") % 2:
+                p.error(f"{where}:{n}: unpaired * (each *italic* or **bold** needs a closing mark)")
+    return p
+
+
+def inline_md(text):
+    """Escape text, then apply [links](...), **bold** and *italic*."""
+    def marks(s):
+        s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
+        return re.sub(r"\*(.+?)\*", r"<em>\1</em>", s)
+
+    out, pos = [], 0
+    for m in INLINE_LINK_RE.finditer(text):
+        out.append(marks(esc(text[pos:m.start()])))
+        out.append(f'<a href="{esc(m.group(2))}">{marks(esc(m.group(1)))}</a>')
+        pos = m.end()
+    out.append(marks(esc(text[pos:])))
+    return "".join(out)
+
+
+def page_body(text):
+    """(title, lead, html): '# title', '> lead' paragraphs, '## ' sections, '- ' lists, paragraphs."""
+    blocks, cur = [], []
+    for line in text.splitlines():
+        if line.strip():
+            cur.append(line.rstrip())
+        elif cur:
+            blocks.append(cur)
+            cur = []
+    if cur:
+        blocks.append(cur)
+    title, lead, out, open_section = "", "", [], False
+    for block in blocks:
+        first = block[0]
+        if first.startswith("# "):
+            title = first[2:].strip()
+            out.append(f"<h1>{inline_md(title)}</h1>")
+            block = block[1:]
+            if not block:
+                continue
+            first = block[0]
+        if first.startswith("## "):
+            if open_section:
+                out.append("</section>")
+            out.append(f'<section class="group prose"><h2>{inline_md(first[3:].strip())}</h2>')
+            open_section = True
+            block = block[1:]
+            if not block:
+                continue
+            first = block[0]
+        if first.startswith("> "):
+            para = " ".join(line[2:].strip() for line in block)
+            lead = lead or INLINE_LINK_RE.sub(r"\1", para).replace("*", "")
+            out.append(f'<p class="lead">{inline_md(para)}</p>')
+        elif first.startswith("- "):
+            items, item = [], []
+            for line in block:
+                if line.startswith("- "):
+                    if item:
+                        items.append(" ".join(item))
+                    item = [line[2:].strip()]
+                else:
+                    item.append(line.strip())
+            items.append(" ".join(item))
+            out.append("<ul>" + "".join(f"<li>{inline_md(i)}</li>" for i in items) + "</ul>")
+        else:
+            out.append(f"<p>{inline_md(' '.join(line.strip() for line in block))}</p>")
+    if open_section:
+        out.append("</section>")
+    return title, lead, '<div class="prose">' + "".join(out) + "</div>"
 
 
 # ------------------------------------------------------------------ helpers
@@ -399,7 +514,7 @@ def disclaimers_for(cat, books):
     return seen
 
 
-def page(cat, *, title, body, depth, current, disclaimers, canonical, prefix=None):
+def page(cat, *, title, body, depth, current, disclaimers, canonical, prefix=None, description=None):
     """depth: how many folders below the site root the page lives; prefix overrides it
     (the 404 page is served at any path, so it uses root-absolute links)."""
     site = cat.site
@@ -425,7 +540,7 @@ def page(cat, *, title, body, depth, current, disclaimers, canonical, prefix=Non
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(full)}</title>
-<meta name="description" content="{esc(site.get('intro', ''))}">
+<meta name="description" content="{esc(description or site.get('intro', ''))}">
 <link rel="canonical" href="{esc(canonical)}">
 <link rel="stylesheet" href="{up}assets/style.css">
 <link rel="icon" href="{up}assets/favicon.svg" type="image/svg+xml">
@@ -453,7 +568,7 @@ def page(cat, *, title, body, depth, current, disclaimers, canonical, prefix=Non
 """
 
 
-def build(cat):
+def build(cat, standalone=None):
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / "assets").mkdir(parents=True)
@@ -471,6 +586,13 @@ def build(cat):
         pages[f"{s['slug']}/index.html"] = page(
             cat, title=s["title"], body=shelf_body(cat, s), depth=1, current=s["slug"],
             disclaimers=disclaimers_for(cat, books), canonical=f"{site['url']}/{s['slug']}/")
+    extra_urls = []
+    for slug, text in (standalone or {}).items():
+        title, lead, body = page_body(text)
+        url = f"{site['url']}/{slug}/"
+        pages[f"{slug}/index.html"] = page(cat, title=title, body=body, depth=1, current=None,
+                                           disclaimers=[], canonical=url, description=lead or None)
+        extra_urls.append(url)
     pages["404.html"] = page(
         cat, title="Page not found",
         body='<h1>Page not found</h1><p class="lead">That page is not here. '
@@ -482,7 +604,7 @@ def build(cat):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
 
-    urls = [site["url"] + "/"] + [f"{site['url']}/{s['slug']}/" for s in cat.live_shelves()]
+    urls = [site["url"] + "/"] + [f"{site['url']}/{s['slug']}/" for s in cat.live_shelves()] + extra_urls
     (OUT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -569,14 +691,17 @@ def main(argv):
     raw = load_catalog()
     if not report(check_catalog(raw)):
         sys.exit("catalog.toml has problems; nothing was built.")
+    standalone = load_pages()
+    if not report(check_pages(standalone, raw)):
+        sys.exit("pages/ has problems; nothing was built.")
     cat = Catalog(raw)
     shown = sum(1 for b in cat.books if visible(b))
     summary = (f"titles={len(cat.books)} shown={shown} hidden={len(cat.books) - shown} "
                f"featured={sum(1 for b in cat.books if b.get('show') == 'featured')}")
     if "--check" in argv:
-        print(f"CATALOG_OK {summary}")
+        print(f"CATALOG_OK {summary} standalone={len(standalone)}")
         return
-    pages = build(cat)
+    pages = build(cat, standalone)
     problems, counts = check_output(cat, pages)
     if not report(problems):
         sys.exit("The built site failed its checks; do not publish it.")

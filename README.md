@@ -87,6 +87,7 @@ publishes the result.
 | change the Amazon store | edit `amazon` in `[site]` |
 | add a shelf | add a `[[shelf]]` and point books at its slug |
 | list a free file kept outside Zenodo | give the entry `free_url` (and `free_label` for the link text) |
+| add or change a standalone page | edit `pages/<slug>.md` (not `catalog.toml`; see "Standalone pages" below) |
 | put a seasonal notice on a shelf | give the `[[shelf]]` `notice` (and `notice_title` for its heading); words between `*asterisks*` print in bold. It shows in a box on that shelf's page and on the home page; delete the two lines when the season is over |
 
 Then run `python3 build.py`, and commit and push. On GitHub you can also edit `catalog.toml` in the
@@ -97,6 +98,31 @@ nothing is published and the old site stays up.
 version: *Establishing Facts*, the Causal open edition, the two jamovi workbooks, and seven of the
 free preview lessons. Each record's page on Zenodo shows the concept DOI under "Cite all versions".
 Paste it in and delete the `version_doi` line. The build prints a reminder until all are done.
+
+## Standalone pages
+
+A few addresses are printed in books and need a page of their own, outside the shelves. Each is a
+file `pages/<slug>.md` and becomes `/<slug>/` on both addresses (and so at `nekpress.ca/<slug>/`
+too). Standalone pages are not in the menu; they are in the sitemap.
+
+- **`pages/fed-guide.md` → `/fed-guide/`** (added December 19, 2026). *Why the Fed Was Built*
+  prints nekpress.ca/fed-guide on its front-matter page "The Course Guide", on its back cover and
+  in "Using This Book in a Course". It is also the book's page for its release gate
+  (`website.economics_page` in the book's `book_metadata.json`), so before the book is released it
+  must link the course guide's DOI and the evidence ledger's DOI. When the guide, its public
+  repository, the ledger and the book's ASINs exist, add their links here.
+
+The files use a small subset of Markdown, which `build.py` checks:
+
+- the first line is the title, `# ...`, and there is only one;
+- `> ` starts the lead paragraph (also used as the page's description for search engines);
+- `## ` starts a section; deeper headings are refused;
+- `- ` starts a list item; any other block is a paragraph;
+- `*italic*`, `**bold**` and `[text](https://...)` or `[text](../)` links, with every `*` paired;
+- no raw HTML and no `http://` links.
+
+A page's file name must not be a shelf's slug, `assets`, `index`, `404`, or the name of a
+repository with its own Pages site (`longitudinal`, `nekpress-history-series`).
 
 ## Build and preview on your computer
 
@@ -110,7 +136,7 @@ python3 build.py --check              # check catalog.toml only
 `pip install tomli` first, or let GitHub do the building. A good build ends with a line like this:
 
 ```
-SITE_OK titles=78 shown=72 hidden=6 featured=2 pages=8 amazon_links=83 doi_links=33
+SITE_OK titles=78 shown=72 hidden=6 featured=2 pages=9 amazon_links=83 doi_links=34
 ```
 
 ## What the checks catch

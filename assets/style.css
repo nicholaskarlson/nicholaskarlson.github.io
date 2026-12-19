@@ -168,3 +168,10 @@ footer.site p { margin: 0.6rem 0 0; }
   table.plays thead th:nth-child(1) { width: 34%; }
   table.plays thead th:nth-child(2) { width: 30%; }
 }
+
+/* Standalone pages (pages/*.md): readable line length, plain lists */
+.prose p, .prose ul { max-width: 44rem; }
+.prose ul { padding-left: 1.1rem; }
+.prose li { margin: 0.35rem 0; }
+.prose .group:first-of-type { margin-top: 1.5rem; }
+.prose .group > p { margin: 0 0 1rem; color: inherit; }
