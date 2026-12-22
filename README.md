@@ -112,7 +112,9 @@ too). Standalone pages are not in the menu; they are in the sitemap.
   (`website.economics_page` in the book's `book_metadata.json`), so before the book is released it
   must link the course guide's DOI and the evidence ledger's DOI. Since December 21, 2026 (W2) it
   links the guide's web edition at `/fed-guide/read/`, version 1.0's DOI and the public repository.
-  Still to add: the guide's concept DOI (all versions), the ledger's DOI, and the book's ASINs.
+  Since December 22, 2026 (W3) it also links the guide's concept DOI (all versions,
+  10.5281/zenodo.25515495) and the evidence ledger's DOI (10.5281/zenodo.25538999), which the
+  book's release check needs. Still to add: the book's ASINs, once both editions are live.
 - **`pages/discuss.md` → `/discuss/`** (added December 21, 2026). "Join the Discussion": where
   readers discuss the schools of economic thought, in the GitHub repository `econ-ideas`, with
   what GitHub is and the house rules. Taken from that repository's `docs/DISCUSS_PAGE.md`.

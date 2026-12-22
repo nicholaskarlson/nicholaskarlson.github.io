@@ -10,7 +10,7 @@
 
 ## Versions and corrections
 
-This is version 1.0, of December 2026. The guide is published in versions, each with its own DOI, and improved as readers write in; the Zenodo record lists every version. Corrections, better sources and new exercises are welcome in [the guide's repository](https://github.com/nicholaskarlson/nekpress-why-the-fed-course-guide).
+This is version 1.0, published on 22 December 2026. The guide is published in versions, each with its own DOI, and improved as readers write in; the Zenodo record lists every version. To cite the guide whatever its version, use [DOI 10.5281/zenodo.25515495](https://doi.org/10.5281/zenodo.25515495), which always leads to the newest; the book cites that one. Corrections, better sources and new exercises are welcome in [the guide's repository](https://github.com/nicholaskarlson/nekpress-why-the-fed-course-guide).
 
 The guide aims to give each school of economic thought its strongest case and the prediction it makes. Neutrality is hard to reach, and readers who think a school is not given its due are invited to say so. The schools, and how widely each is taught and held, are discussed in a second repository; see [Join the Discussion](../discuss/).
 
@@ -53,7 +53,7 @@ Courses in principles of economics, money and banking, economic history, and sta
 
 ## The evidence behind the book
 
-The book's evidence ledger records its key factual claims, one row to a claim: the claim, the source and its page, the kind of evidence, and the verdict. It is published with the book, free under a Creative Commons Attribution 4.0 license, with its own DOI, which this page will link. The method behind the book's verdicts is in *Establishing Facts: Statistics, the Scientific Method, and Your Own Research*, [free on Zenodo](https://doi.org/10.5281/zenodo.23989586).
+The book's evidence ledger records its key factual claims, one row to a claim: the claim, the source and its page, the kind of evidence, and the verdict. It is published with the book on Zenodo, free under a Creative Commons Attribution 4.0 license: [the evidence ledger, DOI 10.5281/zenodo.25538999](https://doi.org/10.5281/zenodo.25538999). The method behind the book's verdicts is in *Establishing Facts: Statistics, the Scientific Method, and Your Own Research*, [free on Zenodo](https://doi.org/10.5281/zenodo.23989586).
 
 ## More from NEKpress
 
