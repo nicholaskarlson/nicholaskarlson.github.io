@@ -5,7 +5,7 @@
 ## Read or download
 
 - [Read online (accessible edition)](read/): the whole guide as one web page. Its headings, tables and lists are marked up as such, its mathematics is written in MathML, which screen readers can speak, and it reflows to any screen size. For the most accessible reading, use this edition.
-- [The PDF, on Zenodo](https://doi.org/10.5281/zenodo.25515496): version 1.0, DOI 10.5281/zenodo.25515496. The record holds the PDF for printing, this web edition, and a copy of the repository, free to download, copy and adapt under a Creative Commons Attribution 4.0 license.
+- [The PDF, on Zenodo](https://doi.org/10.5281/zenodo.25515496): version 1.0, DOI 10.5281/zenodo.25515496. The record holds the PDF for printing, this web edition, and the data and code to rebuild the guide, free to download, copy and adapt: the text and data under a Creative Commons Attribution 4.0 license, the code under the MIT license.
 - [The data and code, on GitHub](https://github.com/nicholaskarlson/nekpress-why-the-fed-course-guide): the guide's public repository, the data with their sources, the Python and R programs behind its numbers, and a record of every change.
 
 ## Versions and corrections
