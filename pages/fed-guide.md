@@ -2,9 +2,17 @@
 
 > *Theory, Data and Debates.* The free companion to *Why the Fed Was Built: A Banking Panic, a Secret Meeting, and the Fight for America's Central Bank, 1907–1914*, by Nicholas Elliott Karlson, in the NEKpress Economics Series. One module for each part of the book, with the economics in full and the data and code to work the numbers yourself.
 
-## Where to get it
+## Read or download
 
-The book and the course guide will be published together in January 2027. The guide will be on Zenodo, with a DOI, free to download, copy and adapt under a Creative Commons Attribution 4.0 license. Its data and its Python and R programs will be in a public repository on GitHub. This page will link the guide, the repository, the book's evidence ledger and the book's paperback and Kindle editions as each one is published.
+- [Read online (accessible edition)](read/): the whole guide as one web page. Its headings, tables and lists are marked up as such, its mathematics is written in MathML, which screen readers can speak, and it reflows to any screen size. For the most accessible reading, use this edition.
+- [The PDF, on Zenodo](https://doi.org/10.5281/zenodo.25515496): version 1.0, DOI 10.5281/zenodo.25515496. The record holds the PDF for printing, this web edition, and a copy of the repository, free to download, copy and adapt under a Creative Commons Attribution 4.0 license.
+- [The data and code, on GitHub](https://github.com/nicholaskarlson/nekpress-why-the-fed-course-guide): the guide's public repository, the data with their sources, the Python and R programs behind its numbers, and a record of every change.
+
+## Versions and corrections
+
+This is version 1.0, of December 2026. The guide is published in versions, each with its own DOI, and improved as readers write in; the Zenodo record lists every version. Corrections, better sources and new exercises are welcome in [the guide's repository](https://github.com/nicholaskarlson/nekpress-why-the-fed-course-guide).
+
+The guide aims to give each school of economic thought its strongest case and the prediction it makes. Neutrality is hard to reach, and readers who think a school is not given its due are invited to say so. The schools, and how widely each is taught and held, are discussed in a second repository; see [Join the Discussion](../discuss/).
 
 ## What every module has
 
@@ -33,15 +41,19 @@ The book and the course guide will be published together in January 2027. The gu
 - **Module 12.** A Central Bank's Balance Sheet (Chapter 12)
 - **Module 13.** Monetary Policy, Then and Now (with the epilogue)
 
-Each chapter's For Review box in the book names its module.
+Each chapter's For Review box in the book names its module. The guide can also be used without the book: its second page tells the story in fourteen paragraphs, and each module quotes the records it uses.
 
 ## Who it is for
 
 Courses in principles of economics, money and banking, economic history, and statistics and data analysis, and readers working on their own. The guide lays out a six-week unit and pairs each module with the chapters of a principles textbook on the same topic. The core needs arithmetic and a little algebra; boxes marked *Going further* use more algebra and simple statistics.
 
+## The book
+
+*Why the Fed Was Built* is coming out in paperback and Kindle. This page will link both editions as soon as they are on Amazon.
+
 ## The evidence behind the book
 
-Every claim in the book has a row in its evidence ledger: the claim, its source and page, and how sure the book is of it. The ledger will be published on Zenodo with the guide, free under a Creative Commons Attribution 4.0 license. The method behind the book's verdicts is in *Establishing Facts: Statistics, the Scientific Method, and Your Own Research*, [free on Zenodo](https://doi.org/10.5281/zenodo.23989586).
+The book's evidence ledger records its key factual claims, one row to a claim: the claim, the source and its page, the kind of evidence, and the verdict. It is published with the book, free under a Creative Commons Attribution 4.0 license, with its own DOI, which this page will link. The method behind the book's verdicts is in *Establishing Facts: Statistics, the Scientific Method, and Your Own Research*, [free on Zenodo](https://doi.org/10.5281/zenodo.23989586).
 
 ## More from NEKpress
 

@@ -6,7 +6,9 @@
 
 Besides the shelves, the site has a few standalone pages, such as /fed-guide/ (the course guide
 printed in *Why the Fed Was Built*). Each is a file pages/<slug>.md in a small, checked subset of
-Markdown; see README.md, "Standalone pages".
+Markdown; see README.md, "Standalone pages". A page may keep files beside it: files/<slug>/...
+is copied as it is to /<slug>/..., for example the course guide's web edition at
+/fed-guide/read/ (README.md, "Files kept with a page").
 
 The output check confirms that every shown title's links (Amazon, DOI, free_url) are on its pages, that no hidden
 title's ASIN or DOI appears anywhere, that every relative link resolves, and that any page
@@ -33,6 +35,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 CATALOG = ROOT / "catalog.toml"
 ASSETS = ROOT / "assets"
 PAGES = ROOT / "pages"
+FILES = ROOT / "files"
 OUT = ROOT / "_site"
 
 SHOW = {"featured", "listed", "hidden"}
@@ -53,6 +56,8 @@ PROJECT_SITES = {"longitudinal", "nekpress-history-series"}
 ASIN_RE = re.compile(r"^B0[0-9A-Z]{8}$")
 DOI_RE = re.compile(r"^10\.5281/zenodo\.[0-9]+$")
 ID_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+KEPT_SUFFIXES = {".html", ".pdf"}
+KEPT_NAME_RE = re.compile(r"^[a-z0-9]+([.-][a-z0-9]+)*$")
 
 
 class Problems:
@@ -210,6 +215,21 @@ def load_pages():
     return {f.stem: f.read_text(encoding="utf-8") for f in sorted(PAGES.glob("*.md"))}
 
 
+def link_parts(line):
+    """The pieces of a line that inline_md marks up one at a time: text between links, and link texts."""
+    parts, pos = [], 0
+    for m in INLINE_LINK_RE.finditer(line):
+        parts += [line[pos:m.start()], m.group(1)]
+        pos = m.end()
+    return parts + [line[pos:]]
+
+
+def stray_marks(text):
+    """True if a * would print as a star: inline_md's bold and italic rules leave it unmatched."""
+    text = re.sub(r"\*\*(.+?)\*\*", r"\1", text)
+    return "*" in re.sub(r"\*(.+?)\*", r"\1", text)
+
+
 def check_pages(pages, cat):
     p = Problems()
     shelf_slugs = {s.get("slug") for s in cat.get("shelf", [])}
@@ -234,6 +254,41 @@ def check_pages(pages, cat):
                     p.error(f"{where}:{n}: insecure link {href}")
             if INLINE_LINK_RE.sub("", line).count("*") % 2:
                 p.error(f"{where}:{n}: unpaired * (each *italic* or **bold** needs a closing mark)")
+            elif any(stray_marks(part) for part in link_parts(line)):
+                p.error(f"{where}:{n}: *italic* or **bold** must open and close on the same side of a "
+                        "link, or inside its text")
+    return p
+
+
+# ------------------------------------------------------------------ files kept with a page
+
+TITLE_BLOCK_RE = re.compile(r'<header id="title-block-header">(.*?)</header>', re.S)
+DOI_LINK_RE = re.compile(r'href="(https://doi\.org/[^"]+)"')
+
+
+def load_kept():
+    """{path under _site: source file} for every file under files/ (files/<slug>/x is served at /<slug>/x)."""
+    if not FILES.is_dir():
+        return {}
+    return {f.relative_to(FILES).as_posix(): f for f in sorted(FILES.rglob("*")) if f.is_file()}
+
+
+def check_kept(kept, standalone):
+    """Before building: each kept file sits under a standalone page's slug, is HTML or PDF, has a
+    plain name, and does not take the place of the page itself."""
+    p = Problems()
+    for rel in kept:
+        parts = rel.split("/")
+        where = f"files/{rel}"
+        if len(parts) < 2 or parts[0] not in standalone:
+            p.error(f"{where}: a kept file goes under files/<slug>/, where pages/<slug>.md exists")
+            continue
+        if pathlib.PurePosixPath(rel).suffix not in KEPT_SUFFIXES:
+            p.error(f"{where}: only .html and .pdf files can be kept with a page")
+        if rel == f"{parts[0]}/index.html":
+            p.error(f"{where}: would replace the page built from pages/{parts[0]}.md")
+        if not all(ID_RE.match(x) for x in parts[1:-1]) or not KEPT_NAME_RE.match(parts[-1]):
+            p.error(f"{where}: use lowercase letters, digits and hyphens (and dots in the file name)")
     return p
 
 
@@ -568,7 +623,7 @@ def page(cat, *, title, body, depth, current, disclaimers, canonical, prefix=Non
 """
 
 
-def build(cat, standalone=None):
+def build(cat, standalone=None, kept=None):
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / "assets").mkdir(parents=True)
@@ -603,6 +658,12 @@ def build(cat, standalone=None):
         path = OUT / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
+    for rel, src in (kept or {}).items():
+        path = OUT / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, path)
+        if rel.endswith(".html"):
+            extra_urls.append(f"{site['url']}/{rel.removesuffix('index.html')}")
 
     urls = [site["url"] + "/"] + [f"{site['url']}/{s['slug']}/" for s in cat.live_shelves()] + extra_urls
     (OUT / "sitemap.xml").write_text(
@@ -622,10 +683,51 @@ HREF_RE = re.compile(r'href="([^"]+)"')
 TAG_RE = re.compile(r"<[^>]+>")
 
 
-def check_output(cat, pages):
+def link_target(rel, href):
+    """The file in _site/ that a relative or root-absolute link on page `rel` opens."""
+    if href.startswith("/"):
+        target = OUT / href.lstrip("/")
+    else:
+        target = (OUT / rel).parent / href
+    if href.endswith("/") or href in ("./", ""):
+        target = target / "index.html"
+    return target.resolve()
+
+
+def check_kept_output(kept, text_all):
+    """After building: each kept file is linked from its page; a kept HTML file's own links work, and
+    any DOI in its title block (a release's DOI) is linked from its page, so the two cannot drift apart."""
+    p = Problems()
+    for rel in kept:
+        page_rel = f"{rel.split('/')[0]}/index.html"
+        page_text = text_all.get(page_rel, "")
+        local = [h for h in HREF_RE.findall(page_text) if not h.startswith(("https://", "mailto:", "#"))]
+        opened = {link_target(page_rel, h) for h in local}
+        if (OUT / rel).resolve() not in opened:
+            p.error(f"files/{rel} is not linked from {page_rel}")
+        if not rel.endswith(".html"):
+            continue
+        text = (OUT / rel).read_text(encoding="utf-8")
+        for href in HREF_RE.findall(text):
+            if href.startswith(("https://", "mailto:", "#")):
+                continue
+            if href.startswith("http://"):
+                p.error(f"files/{rel}: insecure link {href}")
+            elif not link_target(rel, href).exists():
+                p.error(f"files/{rel}: link '{href}' does not resolve")
+        block = TITLE_BLOCK_RE.search(text)
+        for doi in DOI_LINK_RE.findall(block.group(1) if block else ""):
+            if f'href="{doi}"' not in page_text:
+                p.error(f"{page_rel} does not link {doi}, the DOI on the title page of files/{rel}")
+    return p
+
+
+def check_output(cat, pages, kept=None):
     p = Problems()
     text_all = {rel: (OUT / rel).read_text(encoding="utf-8") for rel in pages}
-    blob = "".join(text_all.values())
+    kept = kept or {}
+    kept_html = [(OUT / rel).read_text(encoding="utf-8") for rel in kept if rel.endswith(".html")]
+    blob = "".join(list(text_all.values()) + kept_html)
     counts = {"amazon": 0, "doi": 0}
 
     for b in cat.books:
@@ -666,14 +768,10 @@ def check_output(cat, pages):
             if href.startswith("http://"):
                 p.error(f"{rel}: insecure link {href}")
                 continue
-            if href.startswith("/"):
-                target = OUT / href.lstrip("/")
-            else:
-                target = (OUT / rel).parent / href
-            if href.endswith("/") or href in ("./", ""):
-                target = target / "index.html"
-            if not target.resolve().exists():
+            if not link_target(rel, href).exists():
                 p.error(f"{rel}: link '{href}' does not resolve")
+    kp = check_kept_output(kept, text_all)
+    p.errors += kp.errors
     return p, counts
 
 
@@ -694,18 +792,22 @@ def main(argv):
     standalone = load_pages()
     if not report(check_pages(standalone, raw)):
         sys.exit("pages/ has problems; nothing was built.")
+    kept = load_kept()
+    if not report(check_kept(kept, standalone)):
+        sys.exit("files/ has problems; nothing was built.")
     cat = Catalog(raw)
     shown = sum(1 for b in cat.books if visible(b))
     summary = (f"titles={len(cat.books)} shown={shown} hidden={len(cat.books) - shown} "
                f"featured={sum(1 for b in cat.books if b.get('show') == 'featured')}")
     if "--check" in argv:
-        print(f"CATALOG_OK {summary} standalone={len(standalone)}")
+        print(f"CATALOG_OK {summary} standalone={len(standalone)} kept_files={len(kept)}")
         return
-    pages = build(cat, standalone)
-    problems, counts = check_output(cat, pages)
+    pages = build(cat, standalone, kept)
+    problems, counts = check_output(cat, pages, kept)
     if not report(problems):
         sys.exit("The built site failed its checks; do not publish it.")
-    print(f"SITE_OK {summary} pages={len(pages)} amazon_links={counts['amazon']} doi_links={counts['doi']}")
+    print(f"SITE_OK {summary} pages={len(pages)} kept_files={len(kept)} "
+          f"amazon_links={counts['amazon']} doi_links={counts['doi']}")
     print(f"Built {OUT.relative_to(ROOT)}/. Preview: python3 -m http.server -d _site 8000")
 
 

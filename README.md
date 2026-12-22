@@ -88,6 +88,7 @@ publishes the result.
 | add a shelf | add a `[[shelf]]` and point books at its slug |
 | list a free file kept outside Zenodo | give the entry `free_url` (and `free_label` for the link text) |
 | add or change a standalone page | edit `pages/<slug>.md` (not `catalog.toml`; see "Standalone pages" below) |
+| put out a new version of the course guide's web edition | copy its HTML to `files/fed-guide/read/index.html` and put its DOI on `pages/fed-guide.md` (see "Files kept with a page") |
 | put a seasonal notice on a shelf | give the `[[shelf]]` `notice` (and `notice_title` for its heading); words between `*asterisks*` print in bold. It shows in a box on that shelf's page and on the home page; delete the two lines when the season is over |
 
 Then run `python3 build.py`, and commit and push. On GitHub you can also edit `catalog.toml` in the
@@ -109,8 +110,12 @@ too). Standalone pages are not in the menu; they are in the sitemap.
   prints nekpress.ca/fed-guide on its front-matter page "The Course Guide", on its back cover and
   in "Using This Book in a Course". It is also the book's page for its release gate
   (`website.economics_page` in the book's `book_metadata.json`), so before the book is released it
-  must link the course guide's DOI and the evidence ledger's DOI. When the guide, its public
-  repository, the ledger and the book's ASINs exist, add their links here.
+  must link the course guide's DOI and the evidence ledger's DOI. Since December 21, 2026 (W2) it
+  links the guide's web edition at `/fed-guide/read/`, version 1.0's DOI and the public repository.
+  Still to add: the guide's concept DOI (all versions), the ledger's DOI, and the book's ASINs.
+- **`pages/discuss.md` → `/discuss/`** (added December 21, 2026). "Join the Discussion": where
+  readers discuss the schools of economic thought, in the GitHub repository `econ-ideas`, with
+  what GitHub is and the house rules. Taken from that repository's `docs/DISCUSS_PAGE.md`.
 
 The files use a small subset of Markdown, which `build.py` checks:
 
@@ -118,11 +123,38 @@ The files use a small subset of Markdown, which `build.py` checks:
 - `> ` starts the lead paragraph (also used as the page's description for search engines);
 - `## ` starts a section; deeper headings are refused;
 - `- ` starts a list item; any other block is a paragraph;
-- `*italic*`, `**bold**` and `[text](https://...)` or `[text](../)` links, with every `*` paired;
+- `*italic*`, `**bold**` and `[text](https://...)` or `[text](../)` links, with every `*` paired
+  on the same side of a link (`**[text](...)**` would print the stars, so it is refused);
 - no raw HTML and no `http://` links.
 
 A page's file name must not be a shelf's slug, `assets`, `index`, `404`, or the name of a
 repository with its own Pages site (`longitudinal`, `nekpress-history-series`).
+
+## Files kept with a page
+
+A standalone page can keep files beside it. Everything under `files/<slug>/` is copied as it is to
+`/<slug>/` on both addresses; `build.py` does not change it. The first is the course guide's web
+edition (December 21, 2026): `files/fed-guide/read/index.html`, served at `/fed-guide/read/`. It
+is the HTML file the guide's own build writes (`build/why-the-fed-course-guide.html` in its
+repository), the same file that is uploaded to the guide's Zenodo record. It carries its own
+styles and its mathematics, and needs nothing else from this site.
+
+The rules, which `build.py` checks:
+
+- a kept file sits under `files/<slug>/`, where `pages/<slug>.md` exists, and may not be
+  `files/<slug>/index.html` (that is the page itself);
+- only `.html` and `.pdf` files, with names in lowercase letters, digits, hyphens and dots;
+- the page links each of its kept files;
+- a kept HTML file's own links work and none is `http://`;
+- if a kept HTML file prints a DOI on its title page (as each version of the course guide does),
+  its page must link that DOI, so the page cannot name one version while serving another;
+- no hidden title's ASIN or DOI appears in a kept file either.
+
+The site's other checks (the AP® wording and the menu) apply only to pages the site builds.
+
+To put out a new version of the guide's web edition, copy the new HTML over
+`files/fed-guide/read/index.html`, change the DOI and version on `pages/fed-guide.md`, and run
+`python3 build.py`; it refuses the page until both name the same DOI.
 
 ## Build and preview on your computer
 
@@ -136,7 +168,7 @@ python3 build.py --check              # check catalog.toml only
 `pip install tomli` first, or let GitHub do the building. A good build ends with a line like this:
 
 ```
-SITE_OK titles=78 shown=72 hidden=6 featured=2 pages=9 amazon_links=83 doi_links=34
+SITE_OK titles=78 shown=72 hidden=6 featured=2 pages=10 kept_files=1 amazon_links=83 doi_links=35
 ```
 
 ## What the checks catch
@@ -150,13 +182,17 @@ SITE_OK titles=78 shown=72 hidden=6 featured=2 pages=9 amazon_links=83 doi_links
   - a `supplements` that points nowhere;
   - two study guides for the same play.
   - a shelf's `notice_title` without a `notice`, or a `notice` with an unpaired `*`.
+- **In `files/`** (before building): a file outside a page's folder, of another kind than HTML or
+  PDF, with an awkward name, or in the page's own place.
 - **In the built site:**
   - a shown title whose links are missing from its page;
   - a hidden title's ASIN or DOI on any page;
   - a relative link that leads nowhere;
   - an `http://` link;
   - "AP" without ®;
-  - a page that mentions AP® without the College Board disclaimer.
+  - a page that mentions AP® without the College Board disclaimer;
+  - a kept file that its page does not link, a broken or `http://` link in a kept HTML file, or a
+    DOI on a kept file's title page that its page does not link.
 
 ## Publishing for the first time
 
