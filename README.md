@@ -50,7 +50,9 @@ publishes the result.
 - **One entry per title.** All 56 titles on the KDP Bookshelf (November 26, 2026) and the 8 free
   records that exist only on Zenodo are in `catalog.toml`, 64 entries in all. The History Series
   entries were added later (68 entries on December 10, 2026), nine free preview lessons on
-  December 13 (77 entries), and *Proof of Marriage* that evening (78 entries).
+  December 13 (77 entries), and *Proof of Marriage* that evening (78 entries). The NEKpress
+  Economics Series shelf came on December 22, 2026 (W4), with *Why the Fed Was Built*, its course
+  guide and its evidence ledger (81 entries).
 - **Every title has a shelf and a visibility.** `show = "featured"` puts it on its shelf page and
   the home page. `"listed"` (the default) puts it on its shelf page. `"hidden"` keeps it in the
   catalog as a record but leaves it off the site entirely, and the build checks that none of its
@@ -73,6 +75,12 @@ publishes the result.
   which GitHub publishes as its own project site at
   https://nicholaskarlson.github.io/nekpress-history-series/. The History Series books are printed
   with this site's address beside NEKpress.ca, so keep both working (see above).
+- **A page of this site** (added December 22, 2026) has `page`, the slug of a standalone page
+  (`"fed-guide"`) or a folder kept under it (`"fed-guide/read"`), and `page_label`, its link text
+  (default "More about this title"). It shows as a green link on the card, written from the site's
+  root (`/fed-guide/`) so the same link works on the home page, the shelf and both addresses, and
+  a title with only a `page` still gets a card. *Why the Fed Was Built* links its course guide's
+  page this way, and the guide's card links its web edition.
 - **No prices.** They differ from store to store and they change, so the pages link to Amazon and
   let Amazon show the price.
 
@@ -87,6 +95,7 @@ publishes the result.
 | change the Amazon store | edit `amazon` in `[site]` |
 | add a shelf | add a `[[shelf]]` and point books at its slug |
 | list a free file kept outside Zenodo | give the entry `free_url` (and `free_label` for the link text) |
+| link a standalone page from a card | give the entry `page` (and `page_label` for the link text) |
 | add or change a standalone page | edit `pages/<slug>.md` (not `catalog.toml`; see "Standalone pages" below) |
 | put out a new version of the course guide's web edition | copy its HTML to `files/fed-guide/read/index.html` and put its DOI on `pages/fed-guide.md` (see "Files kept with a page") |
 | put a seasonal notice on a shelf | give the `[[shelf]]` `notice` (and `notice_title` for its heading); words between `*asterisks*` print in bold. It shows in a box on that shelf's page and on the home page; delete the two lines when the season is over |
@@ -114,7 +123,8 @@ too). Standalone pages are not in the menu; they are in the sitemap.
   links the guide's web edition at `/fed-guide/read/`, version 1.0's DOI and the public repository.
   Since December 22, 2026 (W3) it also links the guide's concept DOI (all versions,
   10.5281/zenodo.25515495) and the evidence ledger's DOI (10.5281/zenodo.25538999), which the
-  book's release check needs. Still to add: the book's ASINs, once both editions are live.
+  book's release check needs. Since December 22, 2026 (W4) its section "The book" links the
+  paperback and the Kindle edition on Amazon and the Economics shelf, whose cards link back to it.
 - **`pages/discuss.md` → `/discuss/`** (added December 21, 2026). "Join the Discussion": where
   readers discuss the schools of economic thought, in the GitHub repository `econ-ideas`, with
   what GitHub is and the house rules. Taken from that repository's `docs/DISCUSS_PAGE.md`.
@@ -170,7 +180,7 @@ python3 build.py --check              # check catalog.toml only
 `pip install tomli` first, or let GitHub do the building. A good build ends with a line like this:
 
 ```
-SITE_OK titles=78 shown=72 hidden=6 featured=2 pages=10 kept_files=1 amazon_links=83 doi_links=35
+SITE_OK titles=81 shown=75 hidden=6 featured=3 pages=11 kept_files=1 amazon_links=89 doi_links=40
 ```
 
 ## What the checks catch
@@ -181,6 +191,7 @@ SITE_OK titles=78 shown=72 hidden=6 featured=2 pages=10 kept_files=1 amazon_link
   - a shelf or group that doesn't exist;
   - a shown title with nothing to link to;
   - a `free_url` that is not `https://`, or a `free_label` without one;
+  - a `page` with no `pages/<slug>.md`, or a `page_label` without a `page`;
   - a `supplements` that points nowhere;
   - two study guides for the same play.
   - a shelf's `notice_title` without a `notice`, or a `notice` with an unpaired `*`.

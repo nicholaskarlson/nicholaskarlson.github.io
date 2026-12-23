@@ -49,7 +49,7 @@ Courses in principles of economics, money and banking, economic history, and sta
 
 ## The book
 
-*Why the Fed Was Built* is coming out in paperback and Kindle. This page will link both editions as soon as they are on Amazon.
+*Why the Fed Was Built: A Banking Panic, a Secret Meeting, and the Fight for America's Central Bank, 1907–1914* is on Amazon in [paperback](https://www.amazon.com/dp/B0HXCZGJ1W) and for [Kindle](https://www.amazon.com/dp/B0HXCMGXQ4). It is the first book of the [NEKpress Economics Series](../economics/).
 
 ## The evidence behind the book
 

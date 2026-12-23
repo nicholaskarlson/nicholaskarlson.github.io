@@ -10,7 +10,7 @@ Markdown; see README.md, "Standalone pages". A page may keep files beside it: fi
 is copied as it is to /<slug>/..., for example the course guide's web edition at
 /fed-guide/read/ (README.md, "Files kept with a page").
 
-The output check confirms that every shown title's links (Amazon, DOI, free_url) are on its pages, that no hidden
+The output check confirms that every shown title's links (Amazon, DOI, free_url, page) are on its pages, that no hidden
 title's ASIN or DOI appears anywhere, that every relative link resolves, and that any page
 mentioning AP(R) carries the College Board disclaimer. Any problem stops the build with an
 error, so GitHub never publishes a broken site.
@@ -43,7 +43,7 @@ KINDS = {"annotated", "guide"}
 BOOK_KEYS = {
     "id", "title", "subtitle", "shelf", "group", "show", "kindle", "paperback", "doi",
     "version_doi", "doi_label", "supplements", "link", "code", "number", "author", "play",
-    "kind", "blurb", "status", "disclaimer", "free_url", "free_label",
+    "kind", "blurb", "status", "disclaimer", "free_url", "free_label", "page", "page_label",
 }
 SHELF_KEYS = {"slug", "title", "menu", "intro", "groups", "layout", "free_list", "notice_title", "notice"}
 SITE_KEYS = {"title", "author", "url", "amazon", "tagline", "intro", "email", "github",
@@ -168,8 +168,14 @@ def check_catalog(cat):
             p.error(f"{where}: free_url must be an https:// link")
         if b.get("free_label") and not free_url:
             p.error(f"{where}: free_label without a free_url")
-        if show != "hidden" and not (b.get("kindle") or b.get("paperback") or doi or free_url):
-            p.error(f"{where}: shown, but has no Kindle, paperback, DOI or free_url to link to")
+        page_slug = b.get("page")
+        if page_slug is not None and not all(ID_RE.match(x) for x in str(page_slug).split("/")):
+            p.error(f"{where}: page must be a standalone page's slug, such as \"fed-guide\", "
+                    "or a folder under it, such as \"fed-guide/read\"")
+        if b.get("page_label") and page_slug is None:
+            p.error(f"{where}: page_label without a page")
+        if show != "hidden" and not (b.get("kindle") or b.get("paperback") or doi or free_url or page_slug):
+            p.error(f"{where}: shown, but has no Kindle, paperback, DOI, free_url or page to link to")
         if b.get("supplements") and not b.get("link"):
             p.error(f"{where}: 'supplements' needs a 'link' (the text on the other book's card)")
         if b.get("link") and not b.get("supplements"):
@@ -233,6 +239,10 @@ def stray_marks(text):
 def check_pages(pages, cat):
     p = Problems()
     shelf_slugs = {s.get("slug") for s in cat.get("shelf", [])}
+    for b in cat.get("book", []):
+        slug = str(b.get("page", "")).split("/")[0]
+        if b.get("page") is not None and slug not in pages:
+            p.error(f"book '{b.get('id')}': page '{b['page']}' has no pages/{slug}.md")
     for slug, text in pages.items():
         where = f"pages/{slug}.md"
         if not ID_RE.match(slug):
@@ -428,9 +438,16 @@ def book_links(cat, b):
     if b.get("doi"):
         if b.get("kindle") or b.get("paperback"):
             text = b.get("doi_label", "Free edition")
+            label = f"{name}, {text.lower()} on Zenodo"
         else:
             text = "Read free on Zenodo"
-        items.append(link_li(doi_url(b["doi"]), text, "free", f"{name}, {text.lower()} on Zenodo"))
+            label = f"{name}, free on Zenodo"
+        items.append(link_li(doi_url(b["doi"]), text, "free", label))
+    if b.get("page"):
+        # A standalone page of this site, linked from the root so the same link works on every
+        # page that shows the card (home, shelf) and on both addresses.
+        text = b.get("page_label", "More about this title")
+        items.append(link_li(f"/{b['page']}/", text, "free", f"{name}, {text.lower()}"))
     for extra in cat.extras.get(b["id"], []):
         items.append(link_li(doi_url(extra["doi"]), extra["link"], "free",
                              f"{full_title(extra)}, free on Zenodo"))
@@ -484,8 +501,8 @@ def plays_table(cat, books):
 
 def shelf_body(cat, shelf):
     books = cat.shown_on(shelf["slug"])
-    # Cards: titles on Amazon, and free downloads kept outside Zenodo (free_url).
-    sell = [b for b in books if b.get("kindle") or b.get("paperback") or b.get("free_url")]
+    # Cards: titles on Amazon, free downloads kept outside Zenodo (free_url), and titles with a page here.
+    sell = [b for b in books if b.get("kindle") or b.get("paperback") or b.get("free_url") or b.get("page")]
     out = [f'<h1>{esc(shelf["title"])}</h1>']
     if shelf.get("intro"):
         out.append(f'<p class="lead">{esc(shelf["intro"])}</p>')
@@ -741,6 +758,8 @@ def check_output(cat, pages, kept=None):
             continue
         if b.get("free_url"):
             targets.append(b["free_url"])
+        if b.get("page"):
+            targets.append(f'href="/{b["page"]}/"')
         homes = [f"{b['shelf']}/index.html"]
         if b.get("show") == "featured":
             homes.append("index.html")

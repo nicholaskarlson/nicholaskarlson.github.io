@@ -18,6 +18,9 @@
 #   code        companion code repository
 #   free_url    an https:// link to a free file kept outside Zenodo (e.g. a PDF on a GitHub Pages
 #               project site);  free_label  its link text (default "Free download")
+#   page        a standalone page of this site: its slug (pages/<slug>.md), such as "fed-guide", or a
+#               folder kept under it, such as "fed-guide/read";  page_label  its link text on the card
+#               (default "More about this title")
 #   number      a small label above the title, such as "Book 3"
 #   author      only for books by other authors (Shakespeare, Dickens, Poe ...)
 #   play, kind  Shakespeare only: the play, and "annotated" or "guide"; the shelf pairs them in one row
@@ -38,7 +41,7 @@ url = "https://nicholaskarlson.github.io"
 # Amazon store, so this one line moves the whole site to another store, e.g. "www.amazon.ca".
 amazon = "www.amazon.com"
 tagline = "Books by Nicholas Elliott Karlson"
-intro = "Statistics and research methods, practical AI, Shakespeare, annotated classics, and history. The books are on Amazon; the free editions, guides and workbooks are on Zenodo."
+intro = "Statistics and research methods, practical AI, Shakespeare, annotated classics, history, and economics. The books are on Amazon; the free editions, guides and workbooks are on Zenodo."
 email = "nicholaskarlson@gmail.com"
 github = "https://github.com/nicholaskarlson"
 youtube = "https://www.youtube.com/@nicholaskarlson"
@@ -87,6 +90,12 @@ intro = "Narrative history from real records, with the evidence shown: not just 
 # 25 December. Words between *asterisks* print in bold green.
 notice_title = "A Christmas pairing"
 notice = "Giving a Revolutionary ancestor’s story this Christmas? *The Old Soldiers Remember* and *Proof of Marriage* go well together: the soldiers’ side of the pension files, and the widows’. Order paperbacks by about 18 December to have them by Christmas; Kindle editions can be sent as gifts any day."
+
+[[shelf]]
+slug = "economics"
+title = "NEKpress Economics Series"
+menu = "Economics"
+intro = "Economics in action, from the original records. Each book tells how Americans built one of their economic institutions and uses the story to teach the standard economics behind it, for general readers and for courses in economics. The books are listed here as they are published."
 
 [[shelf]]
 slug = "code"
@@ -163,6 +172,44 @@ shelf = "history"
 blurb = "Seven red flags to check in any family tree, and the grandparent check for a DNA estimate. From The Strangers Who Made Us; free to print, copy and share."
 free_url = "https://nicholaskarlson.github.io/nekpress-history-series/the-weekend-family-detective-worksheet.pdf"
 free_label = "Free worksheet (PDF)"
+
+# ================================================================ NEKpress Economics Series
+# Each book links its course guide's page on this site (page = "fed-guide", pages/fed-guide.md).
+# The guide and the evidence ledger are free Zenodo records; the ledger shows on the book's card.
+
+[[book]]
+id = "why-the-fed-was-built"
+title = "Why the Fed Was Built"
+subtitle = "A Banking Panic, a Secret Meeting, and the Fight for America’s Central Bank, 1907–1914"
+shelf = "economics"
+blurb = "The Panic of 1907, the secret meeting of 1910, and the fight in Congress that made the Federal Reserve, told from the original records, with one idea from economics at work in every chapter."
+kindle = "B0HXCMGXQ4"
+paperback = "B0HXCZGJ1W"
+page = "fed-guide"
+page_label = "Free course guide"
+show = "featured"
+status = "paperback submitted 22 Dec 2026 (ISBN 9798155902447); Kindle live 22 Dec 2026 PST (KDP Select)"
+
+[[book]]
+id = "why-the-fed-course-guide"
+title = "Why the Fed Was Built: Course Guide"
+subtitle = "Theory, Data and Debates"
+shelf = "economics"
+blurb = "The free companion: fourteen modules with document exercises, economic models, data, Python and R code, and review answers. Free to copy and adapt under CC BY 4.0."
+doi = "10.5281/zenodo.25515495"
+page = "fed-guide/read"
+page_label = "Read online"
+code = "https://github.com/nicholaskarlson/nekpress-why-the-fed-course-guide"
+status = "version 1.0 published 22 Dec 2026 (version DOI 10.5281/zenodo.25515496); concept DOI here"
+
+[[book]]
+id = "why-the-fed-evidence-ledger"
+title = "Why the Fed Was Built: Evidence Ledger"
+shelf = "economics"
+doi = "10.5281/zenodo.25538999"
+supplements = "why-the-fed-was-built"
+link = "Evidence ledger"
+status = "published on Zenodo 22 Dec 2026 (Dataset, 312 rows, CSV and Markdown)"
 
 # ================================================================ Statistics and Research Methods
 
