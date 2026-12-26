@@ -155,6 +155,8 @@ table.plays .links { gap: 0.3rem; }
 .free-list { margin: 0; padding-left: 1.1rem; }
 .free-list li { margin: 0.35rem 0; }
 .free-list .note { color: var(--muted); font-size: 0.92rem; }
+.free-head { font-size: 1.08rem; margin: 1.4rem 0 0.3rem; font-weight: 700; }
+.free-note { margin: 0 0 0.5rem; color: var(--muted); font-size: 0.95rem; }
 
 /* footer */
 footer.site { border-top: 1px solid var(--rule); font-family: var(--sans); font-size: 0.85rem; color: var(--muted); }

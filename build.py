@@ -44,8 +44,10 @@ BOOK_KEYS = {
     "id", "title", "subtitle", "shelf", "group", "show", "kindle", "paperback", "doi",
     "version_doi", "doi_label", "supplements", "link", "code", "number", "author", "play",
     "kind", "blurb", "status", "disclaimer", "free_url", "free_label", "page", "page_label",
+    "free_group",
 }
-SHELF_KEYS = {"slug", "title", "menu", "intro", "groups", "layout", "free_list", "notice_title", "notice"}
+SHELF_KEYS = {"slug", "title", "menu", "intro", "groups", "layout", "free_list", "free_groups",
+              "notice_title", "notice"}
 SITE_KEYS = {"title", "author", "url", "amazon", "tagline", "intro", "email", "github",
              "youtube", "zenodo", "orcid"}
 SITE_REQUIRED = {"title", "author", "url", "amazon"}
@@ -119,6 +121,19 @@ def check_catalog(cat):
             p.error(f"{where}: notice_title without a notice")
         if sh.get("notice") and str(sh["notice"]).count("*") % 2:
             p.error(f"{where}: notice has an unpaired * (each *title* needs two)")
+        if "free_groups" in sh:
+            fg = sh["free_groups"]
+            if not sh.get("free_list"):
+                p.error(f"{where}: free_groups without free_list = true")
+            if not isinstance(fg, list) or not fg or not all(isinstance(g, dict) for g in fg):
+                p.error(f"{where}: free_groups must be a list of {{ title = ..., note = ... }}")
+            else:
+                titles = [g.get("title") for g in fg]
+                for g in fg:
+                    if not g.get("title") or set(g) - {"title", "note"}:
+                        p.error(f"{where}: each of free_groups needs a title, and may have a note")
+                if len(set(titles)) != len(titles):
+                    p.error(f"{where}: two free_groups have the same title")
         slugs[slug] = sh
 
     ids, asins, dois, plays = {}, {}, {}, {}
@@ -137,6 +152,16 @@ def check_catalog(cat):
         shelf = slugs.get(b.get("shelf"))
         if shelf is None:
             p.error(f"{where}: shelf '{b.get('shelf')}' is not one of the [[shelf]] slugs")
+        fg_titles = [g.get("title") for g in (shelf or {}).get("free_groups", []) if isinstance(g, dict)]
+        if b.get("free_group"):
+            if not fg_titles:
+                p.error(f"{where}: free_group, but its shelf has no free_groups")
+            elif b["free_group"] not in fg_titles:
+                p.error(f"{where}: free_group '{b['free_group']}' is not one of its shelf's free_groups")
+            if not b.get("doi"):
+                p.error(f"{where}: free_group without a doi")
+        elif fg_titles and b.get("doi") and b.get("show", "listed") != "hidden":
+            p.error(f"{where}: its shelf groups the free list, so it needs a free_group")
         show = b.get("show", "listed")
         if show not in SHOW:
             p.error(f"{where}: show must be featured, listed or hidden")
@@ -533,15 +558,27 @@ def shelf_body(cat, shelf):
         free = [b for b in books if b.get("doi")]
         if free:
             out.append('<section class="group"><h2>Free on Zenodo</h2>'
-                       '<p>Open-access editions, quick-start guides, lessons and workbooks, each with a DOI.</p>'
-                       '<ul class="free-list">')
-            for b in free:
-                tail = ""
-                if b.get("kindle") or b.get("paperback"):
-                    label = b.get("doi_label", "Free edition").lower()
-                    tail = f' <span class="note">({esc(label)}; also on Amazon)</span>'
-                out.append(f'<li><a href="{esc(doi_url(b["doi"]))}">{esc(full_title(b))}</a>{tail}</li>')
-            out.append("</ul></section>")
+                       '<p>Open-access editions, quick-start guides, lessons and workbooks, each with a DOI.</p>')
+            # With free_groups, the list comes under those headings, in their order; otherwise one list.
+            parts = [(g, [b for b in free if b.get("free_group") == g["title"]]) for g in shelf.get("free_groups", [])]
+            if not parts:
+                parts = [(None, free)]
+            for g, members in parts:
+                if not members:
+                    continue
+                if g:
+                    out.append(f'<h3 class="free-head">{esc(g["title"])}</h3>')
+                    if g.get("note"):
+                        out.append(f'<p class="free-note">{esc(g["note"])}</p>')
+                out.append('<ul class="free-list">')
+                for b in members:
+                    tail = ""
+                    if b.get("kindle") or b.get("paperback"):
+                        label = b.get("doi_label", "Free edition").lower()
+                        tail = f' <span class="note">({esc(label)}; also on Amazon)</span>'
+                    out.append(f'<li><a href="{esc(doi_url(b["doi"]))}">{esc(full_title(b))}</a>{tail}</li>')
+                out.append("</ul>")
+            out.append("</section>")
     return "".join(out)
 
 
@@ -771,6 +808,24 @@ def check_output(cat, pages, kept=None):
             rel = f"{cat.by_id[b['supplements']]['shelf']}/index.html"
             if f'{doi_url(b["doi"])}" aria-label' not in text_all[rel]:
                 p.error(f"'{b['id']}' is not on the card of '{b['supplements']}'")
+
+    for s in cat.live_shelves():
+        if not s.get("free_list"):
+            continue
+        text = text_all.get(f"{s['slug']}/index.html", "")
+        section = text.split("<h2>Free on Zenodo</h2>", 1)[-1].split("</section>", 1)[0]
+        heads = [g["title"] for g in s.get("free_groups", [])]
+        for b in cat.shown_on(s["slug"]):
+            if not b.get("doi"):
+                continue
+            link = f'<a href="{doi_url(b["doi"])}">'
+            if section.count(link) != 1:
+                p.error(f"'{b['id']}' should be listed once in the free list of {s['slug']}/")
+            elif heads:
+                before = section.split(link, 1)[0]
+                last = max(heads, key=lambda h: before.rfind(f'>{esc(h)}</h3>'))
+                if before.rfind(f'>{esc(last)}</h3>') < 0 or last != b.get("free_group"):
+                    p.error(f"'{b['id']}' is not under '{b.get('free_group')}' in the free list of {s['slug']}/")
 
     disclaimers = {b["disclaimer"] for b in cat.books if b.get("disclaimer")}
     for rel, text in text_all.items():

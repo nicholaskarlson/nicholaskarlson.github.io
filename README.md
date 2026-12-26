@@ -98,6 +98,7 @@ publishes the result.
 | link a standalone page from a card | give the entry `page` (and `page_label` for the link text) |
 | add or change a standalone page | edit `pages/<slug>.md` (not `catalog.toml`; see "Standalone pages" below) |
 | put out a new version of the course guide's web edition | copy its HTML to `files/fed-guide/read/index.html` and put its DOI on `pages/fed-guide.md` (see "Files kept with a page") |
+| sort a shelf's free list under headings | give the `[[shelf]]` `free_groups` (each a `title` and an optional `note`, in order), and each of its free records `free_group`, one of those titles. The Statistics shelf has three: Free books, Companions to the books, and Preview lessons |
 | put a seasonal notice on a shelf | give the `[[shelf]]` `notice` (and `notice_title` for its heading); words between `*asterisks*` print in bold. It shows in a box on that shelf's page and on the home page; delete the two lines when the season is over |
 
 Then run `python3 build.py`, and commit and push. On GitHub you can also edit `catalog.toml` in the
@@ -194,11 +195,14 @@ SITE_OK titles=81 shown=75 hidden=6 featured=3 pages=11 kept_files=1 amazon_link
   - a `page` with no `pages/<slug>.md`, or a `page_label` without a `page`;
   - a `supplements` that points nowhere;
   - two study guides for the same play.
-  - a shelf's `notice_title` without a `notice`, or a `notice` with an unpaired `*`.
+  - a shelf's `notice_title` without a `notice`, or a `notice` with an unpaired `*`;
+  - on a shelf with `free_groups`, a shown free record without a `free_group`, or one that names no
+    heading of that shelf; a `free_group` without a `doi`, or on a shelf without `free_groups`.
 - **In `files/`** (before building): a file outside a page's folder, of another kind than HTML or
   PDF, with an awkward name, or in the page's own place.
 - **In the built site:**
   - a shown title whose links are missing from its page;
+  - a free record listed twice, or not at all, in its shelf's free list, or under the wrong heading;
   - a hidden title's ASIN or DOI on any page;
   - a relative link that leads nowhere;
   - an `http://` link;
