@@ -387,8 +387,7 @@ title = "Psychology Statistics Practice Materials with Jamovi"
 subtitle = "Model Choice, Worked Solutions, and Scientific Evidence"
 shelf = "statistics"
 free_group = "Companions to the books"
-doi = "10.5281/zenodo.22262048"
-version_doi = true
+doi = "10.5281/zenodo.22262047"
 supplements = "jamovi"
 link = "Free workbook, Volume 1"
 
@@ -398,8 +397,7 @@ title = "Psychology Statistics Practice Materials with Jamovi, Volume 2"
 subtitle = "Categorical, Rank-Based, Quasi-Experimental, and Single-Case Evidence"
 shelf = "statistics"
 free_group = "Companions to the books"
-doi = "10.5281/zenodo.22286929"
-version_doi = true
+doi = "10.5281/zenodo.22286928"
 supplements = "jamovi"
 link = "Free workbook, Volume 2"
 

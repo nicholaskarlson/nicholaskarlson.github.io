@@ -108,9 +108,10 @@ Then run `python3 build.py`, and commit and push. On GitHub you can also edit `c
 browser and commit. The workflow builds and checks the site and publishes it. If a check fails,
 nothing is published and the old site stays up.
 
-**Eleven DOIs are still version DOIs** (`version_doi = true`), so each time they link to that one
-version: *Establishing Facts*, the Causal open edition, the two jamovi workbooks, and seven of the
-free preview lessons. Each record's page on Zenodo shows the concept DOI under "Cite all versions".
+**Nine DOIs are still version DOIs** (`version_doi = true`), so each time they link to that one
+version: *Establishing Facts*, the Causal open edition, and seven of the free preview lessons. (The
+two jamovi workbooks got their concept DOIs on December 27, 2026, W7: Volume 1 10.5281/zenodo.22262047,
+Volume 2 10.5281/zenodo.22286928.) Each record's page on Zenodo shows the concept DOI under "Cite all versions".
 Paste it in and delete the `version_doi` line. The build prints a reminder until all are done.
 
 ## Standalone pages
