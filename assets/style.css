@@ -124,6 +124,31 @@ h1 { font-size: clamp(1.9rem, 4vw, 2.5rem); line-height: 1.15; margin: 0 0 0.6re
 .links a.free:hover { background: var(--free); color: var(--paper); border-color: var(--free); }
 .links a.code { color: var(--muted); }
 
+/* the free path (catalog.toml: path): numbered steps with free links only */
+.path .steps {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(16.5rem, 1fr)); gap: 1rem;
+}
+.path .step {
+  display: flex; gap: 0.85rem;
+  background: var(--card); border: 1px solid var(--rule); border-radius: 6px; padding: 1rem 1.1rem 1.05rem;
+}
+.path .step-no {
+  flex: none; width: 2rem; height: 2rem; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--free); color: var(--paper); font-family: var(--sans); font-weight: 700;
+}
+.path .step > div { display: flex; flex-direction: column; min-width: 0; }
+.path .title { font-size: 1.12rem; line-height: 1.25; margin: 0; font-weight: 700; }
+.path .subtitle { font-size: 0.92rem; line-height: 1.4; color: var(--muted); margin: 0.25rem 0 0; }
+.path .blurb { font-size: 0.95rem; margin: 0.5rem 0 0; }
+.path .links { margin-top: auto; padding-top: 0.8rem; }
+.path .path-more { margin: 0.9rem 0 0; font-family: var(--sans); font-size: 0.92rem; }
+.group .path { margin: 0 0 1.5rem; padding-top: 0; border-top: 0; }
+.group .path > h3 { font-size: 1.15rem; line-height: 1.25; margin: 0 0 0.35rem; font-weight: 700; }
+.group .path > p:first-of-type { margin: 0 0 0.9rem; color: var(--muted); }
+.zenodo-note { font-size: 0.92rem; }
+
 /* shelves on the home page */
 a.shelf {
   display: flex; flex-direction: column; gap: 0.35rem;

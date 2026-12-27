@@ -44,12 +44,12 @@ BOOK_KEYS = {
     "id", "title", "subtitle", "shelf", "group", "show", "kindle", "paperback", "doi",
     "version_doi", "doi_label", "supplements", "link", "code", "number", "author", "play",
     "kind", "blurb", "status", "disclaimer", "free_url", "free_label", "page", "page_label",
-    "free_group",
+    "free_group", "path_line",
 }
 SHELF_KEYS = {"slug", "title", "menu", "intro", "groups", "layout", "free_list", "free_groups",
-              "notice_title", "notice"}
+              "notice_title", "notice", "path", "path_title", "path_intro", "path_page", "path_home"}
 SITE_KEYS = {"title", "author", "url", "amazon", "tagline", "intro", "email", "github",
-             "youtube", "zenodo", "orcid"}
+             "youtube", "zenodo", "orcid", "zenodo_note"}
 SITE_REQUIRED = {"title", "author", "url", "amazon"}
 RESERVED_SLUGS = {"assets", "index", "404"}
 # Repositories that publish their own GitHub Pages project site: no shelf or page may take the name.
@@ -134,6 +134,18 @@ def check_catalog(cat):
                         p.error(f"{where}: each of free_groups needs a title, and may have a note")
                 if len(set(titles)) != len(titles):
                     p.error(f"{where}: two free_groups have the same title")
+        if "path" in sh:
+            if not isinstance(sh["path"], list) or len(sh["path"]) < 2 or not all(isinstance(x, str) for x in sh["path"]):
+                p.error(f"{where}: path must list two or more book ids, in reading order")
+            elif len(set(sh["path"])) != len(sh["path"]):
+                p.error(f"{where}: path names a book twice")
+            for key in ("path_title", "path_page"):
+                if not sh.get(key):
+                    p.error(f"{where}: a path needs {key}")
+        else:
+            for key in ("path_title", "path_intro", "path_page", "path_home"):
+                if key in sh:
+                    p.error(f"{where}: {key} without a path")
         slugs[slug] = sh
 
     ids, asins, dois, plays = {}, {}, {}, {}
@@ -225,6 +237,25 @@ def check_catalog(cat):
             if b.get("play") is None and not group:
                 p.error(f"{where}: on the plays shelf, a non-play title needs a group")
 
+    for sh in shelves:
+        for bid in sh.get("path", []) if isinstance(sh.get("path"), list) else []:
+            b = ids.get(bid)
+            where = f"shelf '{sh.get('slug')}' path"
+            if b is None:
+                p.error(f"{where}: '{bid}' is not a book id")
+                continue
+            if b.get("shelf") != sh.get("slug"):
+                p.error(f"{where}: '{bid}' is not on this shelf")
+            if b.get("show", "listed") == "hidden":
+                p.error(f"{where}: '{bid}' is hidden")
+            if not b.get("path_line"):
+                p.error(f"{where}: '{bid}' needs a path_line (its one line in the path)")
+            if not b.get("doi"):
+                p.error(f"{where}: '{bid}' needs a free edition (doi): the path is free")
+    for b in books:
+        if b.get("path_line") and not any(b.get("id") in (sh.get("path") or []) for sh in shelves):
+            p.error(f"book '{b.get('id')}': path_line, but no shelf's path names it")
+
     for b in books:
         target = b.get("supplements")
         if target and target not in ids:
@@ -264,6 +295,11 @@ def stray_marks(text):
 def check_pages(pages, cat):
     p = Problems()
     shelf_slugs = {s.get("slug") for s in cat.get("shelf", [])}
+    for s in cat.get("shelf", []):
+        if s.get("path_page") and s["path_page"] not in pages:
+            p.error(f"shelf '{s.get('slug')}': path_page '{s['path_page']}' has no pages/{s['path_page']}.md")
+    if any("@ZENODO_NOTE@" in text for text in pages.values()) and not cat.get("site", {}).get("zenodo_note"):
+        p.error("a page uses @ZENODO_NOTE@, but [site] has no zenodo_note")
     for b in cat.get("book", []):
         slug = str(b.get("page", "")).split("/")[0]
         if b.get("page") is not None and slug not in pages:
@@ -504,6 +540,35 @@ def cards(cat, books, heading="h3"):
     return '<div class="cards">' + "".join(card(cat, b, heading) for b in books) + "</div>"
 
 
+def path_html(cat, shelf, heading="h2"):
+    """A shelf's path: its books as numbered steps, each with its one line and free links only."""
+    steps = [cat.by_id[i] for i in shelf["path"]]
+    sub_h = "h3" if heading == "h2" else "h4"
+    out = [f'<section class="group path" aria-label="{esc(shelf["path_title"])}">'
+           f'<{heading}>{esc(shelf["path_title"])}</{heading}>']
+    if shelf.get("path_intro"):
+        out.append(f'<p>{esc(shelf["path_intro"])}</p>')
+    out.append('<ol class="steps">')
+    for n, b in enumerate(steps, 1):
+        name = full_title(b)
+        links = []
+        if b.get("page"):
+            links.append(link_li(f"/{b['page']}/read/", "Read online", "free", f"{name}, read online on this site"))
+        what = "Free PDF" if b.get("page") else "Free edition"
+        links.append(link_li(doi_url(b["doi"]), f"{what} (Zenodo)", "free", f"{name}, {what.lower()} on Zenodo"))
+        if b.get("page"):
+            links.append(link_li(f"/{b['page']}/", "About this guide", "free", f"{name}, its page on this site"))
+        out.append(f'<li class="step"><span class="step-no" aria-hidden="true">{n}</span><div>'
+                   f'<{sub_h} class="title">{esc(b["title"])}</{sub_h}>'
+                   + (f'<p class="subtitle">{esc(b["subtitle"])}</p>' if b.get("subtitle") else "")
+                   + f'<p class="blurb">{esc(b["path_line"])}</p><ul class="links">{"".join(links)}</ul></div></li>')
+    out.append("</ol>")
+    count = {2: "two", 3: "three", 4: "four", 5: "five"}.get(len(steps), str(len(steps)))
+    out.append(f'<p class="path-more"><a href="/{esc(shelf["path_page"])}/">How the {count} readings fit together</a></p>')
+    out.append("</section>")
+    return "".join(out)
+
+
 def plays_table(cat, books):
     rows, order = {}, []
     for b in books:
@@ -533,9 +598,12 @@ def shelf_body(cat, shelf):
         out.append(f'<p class="lead">{esc(shelf["intro"])}</p>')
     if shelf.get("notice"):
         out.append(notice_html(shelf))
+    if shelf.get("path"):
+        out.append(path_html(cat, shelf))
 
     groups = shelf.get("groups", [])
-    ungrouped = [b for b in sell if not b.get("group")]
+    # A book in the shelf's path with no group is shown in the path only, not again as a card.
+    ungrouped = [b for b in sell if not b.get("group") and b["id"] not in shelf.get("path", [])]
     if ungrouped:
         out.append(cards(cat, ungrouped, "h2" if not groups else "h3"))
     for g in groups:
@@ -559,6 +627,8 @@ def shelf_body(cat, shelf):
         if free:
             out.append('<section class="group"><h2>Free on Zenodo</h2>'
                        '<p>Open-access editions, quick-start guides, lessons and workbooks, each with a DOI.</p>')
+            if cat.site.get("zenodo_note"):
+                out.append(f'<p class="zenodo-note">{esc(cat.site["zenodo_note"])}</p>')
             # With free_groups, the list comes under those headings, in their order; otherwise one list.
             parts = [(g, [b for b in free if b.get("free_group") == g["title"]]) for g in shelf.get("free_groups", [])]
             if not parts:
@@ -591,8 +661,14 @@ def home_body(cat):
         if s.get("notice"):
             out.append(notice_html(s, link=f'{s["slug"]}/'))
     featured = [b for b in cat.books if b.get("show") == "featured"]
-    if featured:
-        out.append('<section class="group"><h2>Start here</h2>' + cards(cat, featured) + "</section>")
+    home_paths = [s for s in cat.live_shelves() if s.get("path") and s.get("path_home")]
+    if featured or home_paths:
+        out.append('<section class="group"><h2>Start here</h2>')
+        for s in home_paths:
+            out.append(path_html(cat, s, heading="h3"))
+        if featured:
+            out.append(cards(cat, featured))
+        out.append("</section>")
     out.append('<section class="group"><h2>Shelves</h2><div class="cards shelves">')
     for s in cat.live_shelves():
         books = cat.shown_on(s["slug"])
@@ -697,7 +773,7 @@ def build(cat, standalone=None, kept=None):
             disclaimers=disclaimers_for(cat, books), canonical=f"{site['url']}/{s['slug']}/")
     extra_urls = []
     for slug, text in (standalone or {}).items():
-        title, lead, body = page_body(text)
+        title, lead, body = page_body(text.replace("@ZENODO_NOTE@", site.get("zenodo_note", "")))
         url = f"{site['url']}/{slug}/"
         pages[f"{slug}/index.html"] = page(cat, title=title, body=body, depth=1, current=None,
                                            disclaimers=[], canonical=url, description=lead or None)
@@ -826,6 +902,29 @@ def check_output(cat, pages, kept=None):
                 last = max(heads, key=lambda h: before.rfind(f'>{esc(h)}</h3>'))
                 if before.rfind(f'>{esc(last)}</h3>') < 0 or last != b.get("free_group"):
                     p.error(f"'{b['id']}' is not under '{b.get('free_group')}' in the free list of {s['slug']}/")
+
+    for s in cat.live_shelves():
+        if not s.get("path"):
+            continue
+        for rel in [f"{s['slug']}/index.html"] + (["index.html"] if s.get("path_home") else []):
+            text = text_all.get(rel, "")
+            bands = re.findall(r'<section class="group path".*?</section>', text, re.S)
+            if len(bands) != 1:
+                p.error(f"{rel}: the path of '{s['slug']}' should appear once")
+                continue
+            if "/dp/" in bands[0]:
+                p.error(f"{rel}: the path of '{s['slug']}' must not link a store")
+            for bid in s["path"]:
+                if doi_url(cat.by_id[bid]["doi"]) not in bands[0]:
+                    p.error(f"{rel}: the path of '{s['slug']}' lacks the free edition of '{bid}'")
+
+    # A direct link to a file on Zenodo (zenodo.org/records/<n>/files/...) must belong to a DOI that
+    # the same page links, so the two can't drift apart when a new version comes out.
+    for rel, text in text_all.items():
+        linked = {d.rsplit(".", 1)[-1] for d in re.findall(r'href="https://doi\.org/10\.5281/(zenodo\.\d+)"', text)}
+        for rec in re.findall(r'href="https://zenodo\.org/records/(\d+)/files/[^"]+"', text):
+            if rec not in linked:
+                p.error(f"{rel}: a file link to Zenodo record {rec}, but the page doesn't link DOI 10.5281/zenodo.{rec}")
 
     disclaimers = {b["disclaimer"] for b in cat.books if b.get("disclaimer")}
     for rel, text in text_all.items():

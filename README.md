@@ -98,7 +98,10 @@ publishes the result.
 | link a standalone page from a card | give the entry `page` (and `page_label` for the link text) |
 | add or change a standalone page | edit `pages/<slug>.md` (not `catalog.toml`; see "Standalone pages" below) |
 | put out a new version of the course guide's web edition | copy its HTML to `files/fed-guide/read/index.html` and put its DOI on `pages/fed-guide.md` (see "Files kept with a page") |
-| sort a shelf's free list under headings | give the `[[shelf]]` `free_groups` (each a `title` and an optional `note`, in order), and each of its free records `free_group`, one of those titles. The Statistics shelf has three: Free books, Companions to the books, and Preview lessons |
+| sort a shelf's free list under headings | give the `[[shelf]]` `free_groups` (each a `title` and an optional `note`, in order), and each of its free records `free_group`, one of those titles. The Statistics shelf has three: Free books and courses, Companions to the books, and Preview lessons |
+| show a path of free readings, in order | give the `[[shelf]]` `path` (book ids in reading order), `path_title`, an optional `path_intro`, `path_page` (a standalone page that explains the path) and, to put it in the home page's "Start here", `path_home = true`; give each book in it a `path_line`. The path shows numbered steps with free links only: Read online and About this guide for a book with a page here, and its free edition on Zenodo. A book in the path with no `group` is shown in the path only. The Statistics shelf's path is *Establishing Facts*, *Chance First* and *A Second Course*, explained on /learn-statistics/ |
+| say what Zenodo is | `zenodo_note` in `[site]`: shown under "Free on Zenodo" on a shelf, and wherever a standalone page writes `@ZENODO_NOTE@` on a line of its own |
+| put out a new version of *Chance First* or *A Second Course* | copy its release HTML to `files/<id>/read/index.html`, and change its DOI everywhere on `pages/<id>.md` and `pages/learn-statistics.md`, including the direct file links (`zenodo.org/records/<number>/files/...`), and in `catalog.toml` |
 | put a seasonal notice on a shelf | give the `[[shelf]]` `notice` (and `notice_title` for its heading); words between `*asterisks*` print in bold. It shows in a box on that shelf's page and on the home page; delete the two lines when the season is over |
 
 Then run `python3 build.py`, and commit and push. On GitHub you can also edit `catalog.toml` in the
@@ -196,6 +199,9 @@ SITE_OK titles=81 shown=75 hidden=6 featured=3 pages=11 kept_files=1 amazon_link
   - a `supplements` that points nowhere;
   - two study guides for the same play.
   - a shelf's `notice_title` without a `notice`, or a `notice` with an unpaired `*`;
+  - a path that names an unknown, hidden or off-shelf book, a book without a `path_line` or a free
+    edition, a `path_line` outside any path, or a `path_page` with no page; a page that uses
+    `@ZENODO_NOTE@` when `[site]` has no `zenodo_note`;
   - on a shelf with `free_groups`, a shown free record without a `free_group`, or one that names no
     heading of that shelf; a `free_group` without a `doi`, or on a shelf without `free_groups`.
 - **In `files/`** (before building): a file outside a page's folder, of another kind than HTML or
@@ -203,6 +209,9 @@ SITE_OK titles=81 shown=75 hidden=6 featured=3 pages=11 kept_files=1 amazon_link
 - **In the built site:**
   - a shown title whose links are missing from its page;
   - a free record listed twice, or not at all, in its shelf's free list, or under the wrong heading;
+  - a path that appears more than once, links a store, or lacks a step's free edition;
+  - a direct link to a file on Zenodo (`zenodo.org/records/<n>/files/...`) on a page that doesn't also
+    link that record's DOI, 10.5281/zenodo.<n>, so a file link can't outlive its version;
   - a hidden title's ASIN or DOI on any page;
   - a relative link that leads nowhere;
   - an `http://` link;

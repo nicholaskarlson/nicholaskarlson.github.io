@@ -48,6 +48,9 @@ github = "https://github.com/nicholaskarlson"
 youtube = "https://www.youtube.com/@nicholaskarlson"
 zenodo = "https://zenodo.org/communities/nekpress"
 orcid = "0000-0001-7241-1587"
+# What Zenodo is, for readers who have never heard of it. Shown under "Free on Zenodo" on a shelf, and
+# wherever a page writes @ZENODO_NOTE@.
+zenodo_note = "Zenodo is a free public archive for research, run by CERN, the European physics laboratory. Each work there has a permanent DOI, so the link keeps working and the work can be cited. No account is needed to read or download. Its pages can take a few seconds to open."
 
 # ---------------------------------------------------------------- shelves (one page each)
 # A shelf page is made only if at least one of its titles is shown, and the menu follows this order.
@@ -57,12 +60,20 @@ orcid = "0000-0001-7241-1587"
 slug = "statistics"
 title = "Statistics and Research Methods"
 menu = "Statistics"
-intro = "NEKpress Research: Proof-First Guides. Every printed number can be recomputed from public files. The free editions, quick-start guides, lessons and workbooks are on Zenodo."
+intro = "New to statistics? Start with three free readings, in order. Then go deeper with the NEKpress Research: Proof-First Guides, where every printed number can be recomputed from public files."
 groups = ["NEKpress Research: Proof-First Guides"]
+# The free path: books in reading order, shown as numbered steps with free links only (no store links).
+# Each book in it needs a path_line. path_page is its standalone page; path_home puts it in the home
+# page's "Start here".
+path = ["establishing-facts", "chance-first", "second-course"]
+path_title = "Learn statistics, free"
+path_intro = "Three free readings, in order, take you from the big picture to the methods of real research. You need high school algebra, and no statistics."
+path_page = "learn-statistics"
+path_home = true
 free_list = true
 # The free list's headings, in order; each free record on this shelf names one in free_group.
 free_groups = [
-  { title = "Free books", note = "Whole books, free to read and download." },
+  { title = "Free books and courses", note = "Whole books, and the two parts of a free course, free to read and download." },
   { title = "Companions to the books", note = "Quick-start guides, workbooks and a teacher's guide, each made for one of the books on this page." },
   { title = "Preview lessons", note = "A free lesson from each of these books. Most of the books are still in preparation." },
 ]
@@ -221,17 +232,45 @@ id = "establishing-facts"
 title = "Establishing Facts"
 subtitle = "Statistics, the Scientific Method, and Your Own Research"
 shelf = "statistics"
-free_group = "Free books"
+free_group = "Free books and courses"
 group = "NEKpress Research: Proof-First Guides"
 number = "The big picture"
-blurb = "How science establishes facts, and the part statistics plays. Start here."
+blurb = "How science establishes facts, and the part statistics plays. The first of the three free readings above."
+path_line = "The big picture: how science establishes facts, and the part statistics plays, in plain language. Read it first, or beside Step 2."
 kindle = "B0HQN7SQJR"
 paperback = "B0HQMMVT6V"
 doi = "10.5281/zenodo.23989586"
 version_doi = true
 doi_label = "Free edition"
 code = "https://github.com/nicholaskarlson/facts"
-show = "featured"
+
+# The free course: Part 1 and Part 2, each with its own page and web edition here (pages/<id>.md,
+# files/<id>/read/index.html, the release HTML from its repository). Steps 2 and 3 of the path.
+[[book]]
+id = "chance-first"
+title = "Chance First"
+subtitle = "Probability and Statistics from High School Algebra"
+shelf = "statistics"
+free_group = "Free books and courses"
+path_line = "The first course: probability and introductory statistics from high school algebra, with the free Desmos calculator. Fourteen chapters, with the answers."
+doi = "10.5281/zenodo.25670137"
+version_doi = true
+page = "chance-first"
+page_label = "Read online, and more"
+status = "v1.0, published 26 Dec 2026 (release drop-ins 006 and 007); the concept DOI goes in with W6"
+
+[[book]]
+id = "second-course"
+title = "Undergraduate Statistics, a Second Course"
+subtitle = "Research Design, Regression, ANOVA, and Rank Methods from High School Algebra"
+shelf = "statistics"
+free_group = "Free books and courses"
+path_line = "The second course: research design, regression, ANOVA, counts and ranks, and reporting, worked by hand and in R. Nineteen chapters, with every script and data set."
+doi = "10.5281/zenodo.25670066"
+version_doi = true
+page = "second-course"
+page_label = "Read online, and more"
+status = "v1.0, published 26 Dec 2026 (release drop-ins 004 and 005); the concept DOI goes in with W6"
 
 [[book]]
 id = "applied"
@@ -274,7 +313,7 @@ id = "causal"
 title = "Causal Reasoning with Statistics"
 subtitle = "Design, Identification, and Reproducible Evidence in Psychology and the Social Sciences"
 shelf = "statistics"
-free_group = "Free books"
+free_group = "Free books and courses"
 group = "NEKpress Research: Proof-First Guides"
 number = "Book 4"
 blurb = "Ten worked cases in design and identification, each closing with a claim audit."
@@ -333,7 +372,6 @@ doi = "10.5281/zenodo.24391658"
 supplements = "establishing-facts"
 link = "Free teacher's guide for AP® Statistics"
 disclaimer = "AP® is a trademark registered by the College Board, which is not affiliated with, and does not endorse, this site or its products."
-show = "featured"
 
 [[book]]
 id = "guide-jamovi"
