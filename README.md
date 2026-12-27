@@ -101,7 +101,7 @@ publishes the result.
 | sort a shelf's free list under headings | give the `[[shelf]]` `free_groups` (each a `title` and an optional `note`, in order), and each of its free records `free_group`, one of those titles. The Statistics shelf has three: Free books and courses, Companions to the books, and Preview lessons |
 | show a path of free readings, in order | give the `[[shelf]]` `path` (book ids in reading order), `path_title`, an optional `path_intro`, `path_page` (a standalone page that explains the path) and, to put it in the home page's "Start here", `path_home = true`; give each book in it a `path_line`. The path shows numbered steps with free links only: Read online and About this guide for a book with a page here, and its free edition on Zenodo. A book in the path with no `group` is shown in the path only. The Statistics shelf's path is *Establishing Facts*, *Chance First* and *A Second Course*, explained on /learn-statistics/ |
 | say what Zenodo is | `zenodo_note` in `[site]`: shown under "Free on Zenodo" on a shelf, and wherever a standalone page writes `@ZENODO_NOTE@` on a line of its own |
-| put out a new version of *Chance First* or *A Second Course* | copy its release HTML to `files/<id>/read/index.html`, and change its DOI everywhere on `pages/<id>.md` and `pages/learn-statistics.md`, including the direct file links (`zenodo.org/records/<number>/files/...`), and in `catalog.toml` |
+| put out a new version of *Chance First* or *A Second Course* | copy its release HTML to `files/<id>/read/index.html`, and change the version DOI and the version number everywhere on `pages/<id>.md` and `pages/learn-statistics.md`, including the direct file links (`zenodo.org/records/<number>/files/...`). `catalog.toml` keeps the concept DOI, which never changes |
 | put a seasonal notice on a shelf | give the `[[shelf]]` `notice` (and `notice_title` for its heading); words between `*asterisks*` print in bold. It shows in a box on that shelf's page and on the home page; delete the two lines when the season is over |
 
 Then run `python3 build.py`, and commit and push. On GitHub you can also edit `catalog.toml` in the
@@ -132,6 +132,19 @@ too). Standalone pages are not in the menu; they are in the sitemap.
 - **`pages/discuss.md` → `/discuss/`** (added December 21, 2026). "Join the Discussion": where
   readers discuss the schools of economic thought, in the GitHub repository `econ-ideas`, with
   what GitHub is and the house rules. Taken from that repository's `docs/DISCUSS_PAGE.md`.
+  Since December 26, 2026 (W5) it also has a section for the two free statistics guides, whose
+  discussion is the repository `stats-ideas`.
+- **`pages/learn-statistics.md` → `/learn-statistics/`** (added December 26, 2026, W5). "Learn
+  Statistics, Free: Three Open Readings": the free path, *Establishing Facts*, *Chance First* and
+  *A Second Course*, in order, with free links only. The Statistics shelf's `path_page`.
+- **`pages/chance-first.md` → `/chance-first/`** and **`pages/second-course.md` →
+  `/second-course/`** (added December 26, 2026, W5). Each guide prints its page's address
+  (nekpress.ca/chance-first, nekpress.ca/second-course). Each page links its web edition at
+  `read/`, the PDF (and for *A Second Course* the ZIP of R scripts and data) straight from Zenodo,
+  and version 1.0's DOI. Since December 27, 2026 (W6) each also gives its concept DOI for citing
+  all versions: *Chance First* 10.5281/zenodo.25670136 (version 1.0, 10.5281/zenodo.25670137),
+  *A Second Course* 10.5281/zenodo.25670065 (version 1.0, 10.5281/zenodo.25670066). The concept
+  DOIs are also the ones in `catalog.toml`, so the cards and the path link them.
 
 The files use a small subset of Markdown, which `build.py` checks:
 
@@ -153,7 +166,10 @@ A standalone page can keep files beside it. Everything under `files/<slug>/` is 
 edition (December 21, 2026): `files/fed-guide/read/index.html`, served at `/fed-guide/read/`. It
 is the HTML file the guide's own build writes (`build/why-the-fed-course-guide.html` in its
 repository), the same file that is uploaded to the guide's Zenodo record. It carries its own
-styles and its mathematics, and needs nothing else from this site.
+styles and its mathematics, and needs nothing else from this site. Since December 26, 2026 (W5)
+the two statistics guides keep theirs the same way: `files/chance-first/read/index.html` and
+`files/second-course/read/index.html`, each the release HTML from its repository and the same
+file as on its Zenodo record.
 
 The rules, which `build.py` checks:
 

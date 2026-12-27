@@ -20,7 +20,7 @@ The guide is licensed under the Creative Commons Attribution 4.0 International L
 
 ## Versions, corrections and questions
 
-This is version 1.0, published on December 26, 2026. The guide is published in versions, each with its own DOI, and corrected as readers write in. The Zenodo record lists every version, and this page always links the newest.
+This is version 1.0, published on December 26, 2026. The guide is published in versions, each with its own DOI, and corrected as readers write in. The Zenodo record lists every version, and this page always links the newest. To cite the guide whatever its version, use [DOI 10.5281/zenodo.25670136](https://doi.org/10.5281/zenodo.25670136), which always leads to the newest version; to cite version 1.0 itself, use its own DOI, 10.5281/zenodo.25670137.
 
 The guide's discussion is on GitHub, in [stats-ideas](https://github.com/nicholaskarlson/stats-ideas/discussions), which it shares with Part 2. Report a mistake under Corrections, ask about an idea under Q&A, and say how you used the guide under Teaching. Accepted corrections are listed in [the corrections log](https://github.com/nicholaskarlson/stats-ideas/blob/main/CORRECTIONS.md). You can read everything without an account; to post, you need a free GitHub account. See also [Join the Discussion](../discuss/).
 

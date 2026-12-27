@@ -253,11 +253,10 @@ subtitle = "Probability and Statistics from High School Algebra"
 shelf = "statistics"
 free_group = "Free books and courses"
 path_line = "The first course: probability and introductory statistics from high school algebra, with the free Desmos calculator. Fourteen chapters, with the answers."
-doi = "10.5281/zenodo.25670137"
-version_doi = true
+doi = "10.5281/zenodo.25670136"
 page = "chance-first"
 page_label = "Read online, and more"
-status = "v1.0, published 26 Dec 2026 (release drop-ins 006 and 007); the concept DOI goes in with W6"
+status = "version 1.0 published 26 Dec 2026 (version DOI 10.5281/zenodo.25670137, release drop-ins 006 to 008); concept DOI here"
 
 [[book]]
 id = "second-course"
@@ -266,11 +265,10 @@ subtitle = "Research Design, Regression, ANOVA, and Rank Methods from High Schoo
 shelf = "statistics"
 free_group = "Free books and courses"
 path_line = "The second course: research design, regression, ANOVA, counts and ranks, and reporting, worked by hand and in R. Nineteen chapters, with every script and data set."
-doi = "10.5281/zenodo.25670066"
-version_doi = true
+doi = "10.5281/zenodo.25670065"
 page = "second-course"
 page_label = "Read online, and more"
-status = "v1.0, published 26 Dec 2026 (release drop-ins 004 and 005); the concept DOI goes in with W6"
+status = "version 1.0 published 26 Dec 2026 (version DOI 10.5281/zenodo.25670066, release drop-ins 004 to 006); concept DOI here"
 
 [[book]]
 id = "applied"
