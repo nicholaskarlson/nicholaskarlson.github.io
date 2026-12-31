@@ -709,6 +709,7 @@ def page(cat, *, title, body, depth, current, disclaimers, canonical, prefix=Non
         attr = ' aria-current="page"' if s["slug"] == current else ""
         nav.append(f'<li><a href="{up}{esc(s["slug"])}/"{attr}>{esc(s["menu"])}</a></li>')
     contact = []
+    contact.append(f'<li><a href="{up}three-checks/">Three Checks app</a></li>')
     if site.get("email"):
         contact.append(f'<li><a href="mailto:{esc(site["email"])}">{esc(site["email"])}</a></li>')
     for key, text in (("github", "GitHub"), ("youtube", "YouTube"), ("zenodo", "Zenodo")):
